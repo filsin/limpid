@@ -37,45 +37,16 @@ English is the only supported language. A linter and a VS Code extension may fol
 
 ## Try it
 
-You need [Bun](https://bun.com) 1.5, or [Node.js](https://nodejs.org) (22.18+, 24.11+ or 26+). There is no published package yet, so start by cloning the repository:
-
 ```sh
 git clone https://github.com/filsin/limpid.git
 cd limpid
 ```
-
-### With Bun
 
 ```sh
 bun install
 bun run dev                                # the playground, in your browser
 bun packages/cli/src/main.ts article.md    # a file, in your terminal
 ```
-
-You can also build a standalone `limpid` command, which runs without Bun:
-
-```sh
-bun run --cwd packages/cli build
-./packages/cli/dist/limpid article.md
-```
-
-### With Node.js
-
-```sh
-npm install
-npm run dev                                 # the playground, in your browser
-node packages/cli/src/main.ts article.md    # a file, in your terminal
-```
-
-### Options
-
-The command also reads from a pipe, and `-n` adds line numbers. With Node.js, replace `bun` with `node`:
-
-```sh
-cat notes.txt | bun packages/cli/src/main.ts -n
-```
-
-`--help` lists the rest.
 
 ## License
 
