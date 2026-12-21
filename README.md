@@ -2,7 +2,10 @@
 
 **Read English like code.**
 
-Code is easy to scan because its layout shows its structure. Prose hides its structure in a wall of text. Limpid indents and colours English sentences, so you can see at a glance what depends on what, and skip what you already understood.
+Nobody goes through a program word by word: indentation and colour guide the eye. An email or an article offers no such help. Limpid tries the same idea on prose, and lays out each sentence by its logic.
+
+> [!NOTE]
+> This is an experiment, to find out whether it really makes reading easier. Expect some odd layouts, and rules that keep changing.
 
 Before:
 
@@ -22,51 +25,57 @@ but if the payment module fails,
   and wait until it is fixed.
 ```
 
-Limpid only changes how a text is displayed. It never changes a word, and never rewrites your files.
+Only the display changes. Every word stays in place, and your files are never modified.
 
 ## What it does
 
-- **Indents by meaning.** Conditions open a block, like an `if`. So does a colon. Lines only break after punctuation. See [the rules](docs/formatting.md).
-- **Highlights the words that carry the logic**: connectives such as _if_, _but_ and _because_, negations, numbers, quotes and asides.
+- **Indents by meaning.** A condition opens a block, and so does a colon. Lines only break after punctuation. The details are in [the rules](docs/formatting.md).
+- **Highlights** connectives (_if_, _but_, _because_), negations, numbers, quotes and asides.
 - **Folds** paragraphs and clauses, in the playground.
 
-Limpid is young, and reads English only. Next: a linter for sentences that are too long or too nested, then a language server and a VS Code extension.
+English is the only supported language. A linter and a VS Code extension may follow, if the experiment works out.
 
 ## Try it
 
-You need [Vite+](https://viteplus.dev) and [Bun](https://bun.com) 1.5. Nothing is published yet, so start from a clone:
+You need [Bun](https://bun.com) 1.5, or [Node.js](https://nodejs.org) (22.18+, 24.11+ or 26+). There is no published package yet, so start by cloning the repository:
 
 ```sh
 git clone https://github.com/filsin/limpid.git
 cd limpid
-vp install
 ```
 
-Open the playground, with your text on one side and the result on the other:
+### With Bun
 
 ```sh
-vp run dev
+bun install
+bun run dev                                # the playground, in your browser
+bun packages/cli/src/main.ts article.md    # a file, in your terminal
 ```
 
-Or build the command and read in your terminal:
+You can also build a standalone `limpid` command, which runs without Bun:
 
 ```sh
 bun run --cwd packages/cli build
-packages/cli/dist/limpid article.md
-cat notes.txt | packages/cli/dist/limpid -n    # from stdin, with line numbers
+./packages/cli/dist/limpid article.md
 ```
 
-## Contribute
+### With Node.js
 
-Does a line break in the wrong place? Open an issue with the sentence and the layout you expected. It will become a test in [`fixtures`](fixtures).
+```sh
+npm install
+npm run dev                                 # the playground, in your browser
+node packages/cli/src/main.ts article.md    # a file, in your terminal
+```
 
-| Folder            | What it holds                                           |
-| ----------------- | ------------------------------------------------------- |
-| `packages/core`   | the engine, in plain JavaScript with no Bun or Node API |
-| `packages/cli`    | the `limpid` command, compiled ahead of time with Bun   |
-| `apps/playground` | the web page                                            |
+### Options
 
-Before you open a pull request, run `vp check` and `vp test`.
+The command also reads from a pipe, and `-n` adds line numbers. With Node.js, replace `bun` with `node`:
+
+```sh
+cat notes.txt | bun packages/cli/src/main.ts -n
+```
+
+`--help` lists the rest.
 
 ## License
 

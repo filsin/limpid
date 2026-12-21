@@ -8,6 +8,6 @@
     "build": "bun compile --outfile dist/limpid src/main.ts"
   },
   "dependencies": {
-    "@limpid/core": "workspace:*"
+    "@limpid/core": "*"
   }
 }

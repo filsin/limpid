@@ -4,3 +4,6 @@ dist
 .DS_Store
 .vite
 coverage
+
+# bun.lock is the reference
+package-lock.json
