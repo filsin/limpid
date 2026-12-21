@@ -5,11 +5,5 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
-  },
-  "dependencies": {
-    "parse-english": "7.0.0"
-  },
-  "devDependencies": {
-    "@types/nlcst": "^2.0.3"
   }
 }
