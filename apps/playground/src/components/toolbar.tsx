@@ -26,6 +26,7 @@ import type { State, Style } from "../state.ts";
 
 const CUSTOM = "custom";
 const PILL = "h-8 rounded-full px-3.5";
+const ROUND = "size-8 min-w-8 rounded-full p-0";
 
 /** Each pill shows its style: colour, underline or italics. */
 const LOOK: Record<Style, string> = {
@@ -102,29 +103,35 @@ export function Toolbar({ state, update, editor }: Props) {
         )}
         <Button
           variant="secondary"
-          size="sm"
-          className={PILL}
+          size="icon-sm"
+          className={ROUND}
+          aria-label="Fold all"
+          title="Fold all"
           onClick={() => editor.current?.foldBlocks()}
         >
-          <ChevronsDownUp /> Fold all
+          <ChevronsDownUp />
         </Button>
         <Button
           variant="secondary"
-          size="sm"
-          className={PILL}
+          size="icon-sm"
+          className={ROUND}
+          aria-label="Unfold all"
+          title="Unfold all"
           onClick={() => editor.current?.unfoldAll()}
         >
-          <ChevronsUpDown /> Unfold all
+          <ChevronsUpDown />
         </Button>
         <Toggle
           pressed={state.reading}
           onPressedChange={(reading) => update({ reading })}
+          aria-label="Reading mode"
+          title="Reading mode"
           className={cn(
-            PILL,
+            ROUND,
             "bg-secondary text-secondary-foreground data-[state=on]:bg-primary data-[state=on]:text-primary-foreground",
           )}
         >
-          <BookOpen /> Reading mode
+          <BookOpen />
         </Toggle>
         <CopyButton text={() => editor.current?.text ?? ""} />
       </div>
@@ -149,11 +156,19 @@ function CopyButton({ text }: { text: () => string }) {
     }
   };
   return (
-    <Button size="sm" className={PILL} onClick={() => void copy()}>
-      {result === "copied" ? <Check /> : result === "failed" ? <TriangleAlert /> : <Copy />}
-      <span aria-live="polite">
-        {result === "copied" ? "Copied" : result === "failed" ? "Copy failed" : "Copy"}
+    <>
+      <Button
+        size="icon-sm"
+        className={ROUND}
+        aria-label="Copy"
+        title="Copy"
+        onClick={() => void copy()}
+      >
+        {result === "copied" ? <Check /> : result === "failed" ? <TriangleAlert /> : <Copy />}
+      </Button>
+      <span role="status" className="sr-only">
+        {result === "copied" ? "Copied" : result === "failed" ? "Copy failed" : ""}
       </span>
-    </Button>
+    </>
   );
 }
