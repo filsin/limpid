@@ -14,11 +14,9 @@ npm install tinytool
 
 ## Usage
 
-Call it with a pattern
-  if you want to preview the result.
+Call it with a pattern if you want to preview the result.
 The tool never deletes a file,
-  but it asks first
-    when two names collide.
+  but it asks first when two names collide.
 See the options below:
 
 - The dry flag prints the changes

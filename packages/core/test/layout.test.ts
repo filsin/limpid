@@ -75,9 +75,9 @@ describe("rule 2: enumerations", () => {
   });
 
   it("is not two commas around an aside", () => {
-    expect(lay("The report, which was late, had errors.")).toBe(`The report,
-  which was late,
-had errors.`);
+    expect(lay("The report, which was late, had errors.")).toBe(
+      `The report, which was late, had errors.`,
+    );
   });
 
   it("does not split a short opener from the list", () => {
@@ -101,9 +101,8 @@ describe("rule 3: connectives", () => {
     );
   });
 
-  it("breaks before but even without a comma, except in nothing but", () => {
-    expect(lay("He is rich but he is unhappy.")).toBe(`He is rich
-  but he is unhappy.`);
+  it("keeps a but without a comma on the line", () => {
+    expect(lay("He is rich but he is unhappy.")).toBe(`He is rich but he is unhappy.`);
     expect(lay("He ate nothing but bread and cheese for days.")).toBe(
       "He ate nothing but bread and cheese for days.",
     );
@@ -115,20 +114,28 @@ describe("rule 3: connectives", () => {
     );
   });
 
-  it("goes one level deeper than the line before for a subordinator without a comma", () => {
+  it("keeps a clause without a comma on the line", () => {
     expect(lay("We cannot approve the request because the budget is exhausted.")).toBe(
-      `We cannot approve the request
-  because the budget is exhausted.`,
+      `We cannot approve the request because the budget is exhausted.`,
     );
   });
 
-  it("goes to base + 1 for a subordinator after a comma", () => {
-    expect(
-      lay(
-        "The Supplier shall deliver the goods within thirty days, unless the Buyer agrees otherwise in writing.",
-      ),
-    ).toBe(`The Supplier shall deliver the goods within thirty days,
-  unless the Buyer agrees otherwise in writing.`);
+  it("gives a reason or an opposition its own line after a comma", () => {
+    expect(lay("We ship anyway, because nobody reads them at night.")).toBe(`We ship anyway,
+  because nobody reads them at night.`);
+    expect(lay("Strain A grew fast, whereas strain B stopped.")).toBe(`Strain A grew fast,
+  whereas strain B stopped.`);
+  });
+
+  it("keeps a clause that qualifies the line before on the line", () => {
+    for (const text of [
+      "We ship on Friday, unless a customer objects before noon.",
+      "Wait there, until it is fixed.",
+      "We will go, even if it rains hard.",
+      "Fees stay fixed, as long as the law allows it.",
+    ]) {
+      expect(lay(text)).toBe(text);
+    }
   });
 
   it("recognises multi-word connectives", () => {
@@ -136,17 +143,15 @@ describe("rule 3: connectives", () => {
       lay(
         "Either party may terminate this agreement upon written notice, provided that the notice is given in advance.",
       ),
-    ).toBe(`Either party may terminate this agreement upon written notice,
-  provided that the notice is given in advance.`);
-    expect(lay("He left only if she agreed.")).toBe(`He left
-  only if she agreed.`);
+    ).toBe(
+      `Either party may terminate this agreement upon written notice, provided that the notice is given in advance.`,
+    );
+    expect(lay("He left only if she agreed.")).toBe(`He left only if she agreed.`);
   });
 
-  it("sends which one level deeper after a comma", () => {
+  it("keeps which on the line", () => {
     expect(lay("The system, which was built in 1999, still runs, and nobody knows why.")).toBe(
-      `The system,
-  which was built in 1999,
-still runs,
+      `The system, which was built in 1999, still runs,
   and nobody knows why.`,
     );
   });
@@ -162,11 +167,9 @@ still runs,
         "The server must reject the request if the token has expired or if the signature is invalid.",
       ),
     ).toBe(
-      `The server must reject the request
-  if the token has expired or if the signature is invalid.`,
+      `The server must reject the request if the token has expired or if the signature is invalid.`,
     );
-    expect(lay("She waited until he left, and then she cried.")).toBe(`She waited
-  until he left,
+    expect(lay("She waited until he left, and then she cried.")).toBe(`She waited until he left,
   and then she cried.`);
   });
 
@@ -187,8 +190,7 @@ describe("rule 4: opening conditions", () => {
   it("indents the body of a leading if", () => {
     expect(lay("If the tests pass, we ship on Friday unless someone objects."))
       .toBe(`If the tests pass,
-  we ship on Friday
-    unless someone objects.`);
+  we ship on Friday unless someone objects.`);
   });
 
   it("handles other openers of the if group", () => {
@@ -201,8 +203,7 @@ describe("rule 4: opening conditions", () => {
         "Although the theory is elegant, it fails to explain why the effect disappears when the temperature rises.",
       ),
     ).toBe(`Although the theory is elegant,
-  it fails to explain why the effect disappears
-    when the temperature rises.`);
+  it fails to explain why the effect disappears when the temperature rises.`);
   });
 
   it("indents clauses of the body from the body", () => {
@@ -249,55 +250,34 @@ slice them thinly.`);
 });
 
 describe("rule 6: parentheses", () => {
-  it("gives a long parenthesis its own line", () => {
-    expect(lay("The committee (which met on Tuesday in the old hall) approved the plan.")).toBe(
-      `The committee
-  (which met on Tuesday in the old hall)
-approved the plan.`,
-    );
+  it("never breaks around or inside a parenthesis", () => {
+    for (const text of [
+      "The committee (which met on Tuesday in the old hall) approved the plan.",
+      "The committee (which met on Tuesday, in the old hall, and voted), however, approved it.",
+      "Two people review it (one of them from the payments team).",
+    ]) {
+      expect(lay(text)).toBe(text);
+    }
   });
 
-  it("keeps the punctuation that follows", () => {
-    expect(
-      lay("The committee (which met on Tuesday in the old hall), however, approved the plan."),
-    ).toBe(
-      `The committee
-  (which met on Tuesday in the old hall),
-however, approved the plan.`,
-    );
-  });
-
-  it("keeps short parentheses on the line", () => {
-    expect(lay("The committee (which met Tuesday) approved the plan.")).toBe(
-      "The committee (which met Tuesday) approved the plan.",
-    );
+  it("still breaks at the comma that follows", () => {
     expect(lay("Payment is due within 30 days (net 30), and late fees apply after that.")).toBe(
       `Payment is due within 30 days (net 30),
   and late fees apply after that.`,
-    );
-  });
-
-  it("returns to the depth of the line before", () => {
-    expect(
-      lay("We ship on Friday unless someone (who has seen the results in full) objects."),
-    ).toBe(
-      `We ship on Friday
-  unless someone
-    (who has seen the results in full)
-  objects.`,
     );
   });
 });
 
 describe("rule 7: limits", () => {
   it("never goes deeper than 5", () => {
-    expect(lay("If a b, c d unless e f when g h while i j until k l because m n.")).toBe(`If a b,
-  c d
-    unless e f
-      when g h
-        while i j
-          until k l
-          because m n.`);
+    expect(lay("One: two: three: four: five: six: seven: eight.")).toBe(`One:
+  two:
+    three:
+      four:
+        five:
+          six:
+          seven:
+          eight.`);
   });
 });
 
@@ -375,12 +355,29 @@ describe("branches", () => {
         "If the tests pass, we ship on Friday unless someone objects, otherwise, if only the docs are broken, we ship anyway, but if the payment module fails, we stop.",
       ),
     ).toBe(`If the tests pass,
-  we ship on Friday
-    unless someone objects,
+  we ship on Friday unless someone objects,
 otherwise, if only the docs are broken,
   we ship anyway,
-but if the payment module fails,
-  we stop.`);
+  but if the payment module fails,
+    we stop.`);
+  });
+
+  it("opens a sibling with but if after a plain if", () => {
+    expect(lay("If it is small, merge it, but if it is big, ask us, otherwise wait for Monday."))
+      .toBe(`If it is small,
+  merge it,
+but if it is big,
+  ask us,
+otherwise wait for Monday.`);
+  });
+
+  it("reads otherwise if without a comma", () => {
+    expect(lay("If it is small, merge it, otherwise if it is big, ask us, or else wait."))
+      .toBe(`If it is small,
+  merge it,
+otherwise if it is big,
+  ask us,
+or else wait.`);
   });
 
   it("keeps a plain but in the body", () => {

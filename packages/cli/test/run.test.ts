@@ -144,7 +144,7 @@ describe("run", () => {
     expect(coloured({ stdoutIsTTY: true }, "--color", "always", "--no-color")).toBe(false);
   });
 
-  it("honours --width, and caps the terminal width at 80", () => {
+  it("honours --width, and uses the whole terminal width", () => {
     const text = "word ".repeat(40).trim() + ".";
     const files = { "a.txt": text };
     const narrow = run(["--width=20", "a.txt"], fakeIo(files)).stdout;
@@ -153,7 +153,7 @@ describe("run", () => {
       ["a.txt"],
       fakeIo(files, { stdoutIsTTY: true, columns: 200, env: { NO_COLOR: "1" } }),
     ).stdout;
-    expect(wide).toBe(`${toText(analyze(text, { width: 80 }))}\n`);
+    expect(wide).toBe(`${toText(analyze(text, { width: 200 }))}\n`);
   });
 
   it("adds line numbers", () => {

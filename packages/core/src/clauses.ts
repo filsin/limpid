@@ -39,19 +39,23 @@ const COND_PHRASES = [
 ];
 /** "nothing but", "all but", "anything but" are not contrasts. */
 const NOT_BUT = new Set(["nothing", "all", "anything"]);
-/** A break after one of these would strand it at the end of a line. */
-const STRANDERS = new Set([
-  "and",
-  "or",
-  "nor",
-  "but",
-  "yet",
-  "so",
-  "then",
-  "only",
-  "even",
-  "just",
-  "except",
+/**
+ * Clauses that qualify what was just said, without opening another path: they stay on the line.
+ * The others explain or oppose ("because", "although", "while"…) and get a line of their own.
+ */
+const INLINE = new Set([
+  "if",
+  "unless",
+  "until",
+  "when",
+  "whenever",
+  "whether",
+  "as long as",
+  "as soon as",
+  "even if",
+  "only if",
+  "provided that",
+  "except when",
 ]);
 const OPENING = new Set(["(", "[", '"', "“", "‘", "'"]);
 
@@ -147,21 +151,26 @@ export function connectiveAt(tokens: Token[], i: number): Connective | undefined
   return undefined;
 }
 
-/** True when a break before token `i` would leave the previous word dangling at a line end. */
-export function strandsPrevious(tokens: Token[], i: number): boolean {
-  const before = wordAt(tokens, i - 1);
-  return before !== undefined && STRANDERS.has(before);
+/** True when the clause opened by the connective at `i` continues the line. */
+export function staysInline(tokens: Token[], i: number, c: Connective): boolean {
+  if (c.kind === "rel") return true;
+  return (
+    c.kind === "cond" &&
+    INLINE.has(
+      tokens
+        .slice(i, i + c.length)
+        .map(lower)
+        .join(" "),
+    )
+  );
 }
 
-/** Moves a break back over an opening mark so the mark stays with its word. */
-export function breakStart(tokens: Token[], i: number): number {
-  let b = i;
-  for (;;) {
-    const mark = tokens[b - 1];
-    const here = tokens[b];
-    if (!mark || !here || !isOpeningMark(mark) || !mark.spaceBefore || here.spaceBefore) return b;
-    b--;
-  }
+/** Length of an opening "otherwise", "else" or "or else", with its comma. 0 if none. */
+export function elseLength(tokens: Token[]): number {
+  const start = wordAt(tokens, 0) === "or" ? 1 : 0;
+  const w = wordAt(tokens, start);
+  if (w !== "otherwise" && w !== "else") return 0;
+  return start + (isComma(tokens[start + 1]) ? 2 : 1);
 }
 
 /** Index of the first token of each comma-separated chunk (top level only). */

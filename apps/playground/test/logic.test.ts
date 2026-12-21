@@ -60,7 +60,7 @@ describe("folds", () => {
   });
 
   it("folds a paragraph made of one long sentence", () => {
-    const doc = analyze("If it rains, we stay in unless you object.");
+    const doc = analyze("If it rains, we stay in, but nobody minds.");
     expect(docRegions(doc)[0]).toEqual({ start: 1, end: 3, block: true });
   });
 

@@ -17,7 +17,7 @@ describe("fixtures", () => {
     it(name, () => {
       const source = readFileSync(new URL(`${name}.in.md`, dir), "utf8");
       const expected = readFileSync(new URL(`${name}.out.txt`, dir), "utf8");
-      expect(toText(analyze(source, { width: 200 }))).toBe(expected.replace(/\n$/, ""));
+      expect(toText(analyze(source))).toBe(expected.replace(/\n$/, ""));
     });
   }
 });

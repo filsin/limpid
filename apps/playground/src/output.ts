@@ -10,7 +10,6 @@ export interface Handlers {
   onChange(text: string, edited: boolean): void;
   /** Source range of the line being hovered, or undefined when it is left. */
   onActive(range: readonly [number, number] | undefined): void;
-  onResize(): void;
 }
 
 /** The right pane: laid-out text in a real editor, so it can be copied and rearranged. */
@@ -77,7 +76,6 @@ export class OutputEditor {
       handlers.onActive(line === undefined ? undefined : this.sourceRange(line));
     });
     this.editor.onMouseLeave(() => handlers.onActive(undefined));
-    this.editor.onDidLayoutChange(() => handlers.onResize());
   }
 
   get text(): string {
@@ -86,11 +84,6 @@ export class OutputEditor {
 
   get edited(): boolean {
     return this.text !== this.laidOut;
-  }
-
-  /** Characters that fit on a line before the editor wraps it. */
-  get columns(): number {
-    return this.editor.getLayoutInfo().viewportColumn;
   }
 
   /** Shows a document, or the reader's own version of it. Undo brings the previous text back. */

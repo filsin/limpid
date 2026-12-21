@@ -6,7 +6,6 @@ Although both strains survived,
 The results suggest one conclusion:
   temperature controls the rate of growth,
   and nutrients matter less.
-These findings hold
-  as long as oxygen stays constant.
+These findings hold as long as oxygen stays constant.
 Provided that the samples stay cold,
   the team will repeat the test in spring.

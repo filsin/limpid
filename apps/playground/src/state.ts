@@ -19,7 +19,6 @@ export function styleOf(role: Role): Style {
 
 export interface State {
   text: string;
-  width: number;
   /** Styles that are on. */
   styles: Record<Style, boolean>;
   reading: boolean;
@@ -27,14 +26,12 @@ export interface State {
   edited: string | undefined;
 }
 
-export const MIN_WIDTH = 32;
-export const MAX_WIDTH = 96;
 const KEY = "limpid.playground.v1";
 
 export function defaultState(): State {
   const styles = {} as Record<Style, boolean>;
   for (const style of STYLES) styles[style] = true;
-  return { text: SAMPLES[0]?.text ?? "", width: 64, styles, reading: false, edited: undefined };
+  return { text: SAMPLES[0]?.text ?? "", styles, reading: false, edited: undefined };
 }
 
 export function loadState(): State {
@@ -46,7 +43,6 @@ export function loadState(): State {
     if (typeof data !== "object" || data === null) return state;
     const saved = data as Record<string, unknown>;
     if (typeof saved.text === "string") state.text = saved.text;
-    if (typeof saved.width === "number") state.width = clampWidth(saved.width);
     if (typeof saved.edited === "string") state.edited = saved.edited;
     if (typeof saved.reading === "boolean") state.reading = saved.reading;
     if (Array.isArray(saved.hidden)) {
@@ -65,7 +61,6 @@ export function saveState(state: State): void {
       KEY,
       JSON.stringify({
         text: state.text,
-        width: state.width,
         reading: state.reading,
         edited: state.edited,
         hidden,
@@ -74,9 +69,4 @@ export function saveState(state: State): void {
   } catch {
     // Storage full or blocked: the page still works, it just forgets.
   }
-}
-
-export function clampWidth(value: number): number {
-  if (!Number.isFinite(value)) return 64;
-  return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Math.round(value)));
 }
