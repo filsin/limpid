@@ -2,6 +2,7 @@
   "name": "@limpid/cli",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "bun compile --outfile dist/limpid src/main.ts"

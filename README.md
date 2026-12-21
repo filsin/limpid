@@ -1,31 +1,73 @@
 # Limpid
 
-A formatter and highlighter for English prose, with a linter to come. Limpid lays text out like code, so you can see at a glance which clause depends on which.
+**Read English like code.**
 
-It only changes how text is displayed. It never rewrites your files.
+Code is easy to scan because its layout shows its structure. Prose hides its structure in a wall of text. Limpid indents and colours English sentences, so you can see at a glance what depends on what, and skip what you already understood.
 
-## Use
+Before:
 
-```sh
-limpid article.md            # laid out and coloured in the terminal
-cat notes.txt | limpid -n    # from stdin, with line numbers
-limpid --help
+> If the tests pass, we ship on Friday, unless a customer objects before noon, otherwise, if only the docs are broken, we ship anyway, because nobody reads them at night, but if the payment module fails, we stop the release, call the team, and wait until it is fixed.
+
+After:
+
+```text
+If the tests pass,
+  we ship on Friday, unless a customer objects before noon,
+otherwise, if only the docs are broken,
+  we ship anyway,
+    because nobody reads them at night,
+but if the payment module fails,
+  we stop the release,
+  call the team,
+  and wait until it is fixed.
 ```
 
-The layout rules are in [docs/formatting.md](docs/formatting.md).
+Limpid only changes how a text is displayed. It never changes a word, and never rewrites your files.
 
-## Develop
+## What it does
 
-Requires [Vite+](https://viteplus.dev) and Bun 1.5.
+- **Indents by meaning.** Conditions open a block, like an `if`. So does a colon. Lines only break after punctuation. See [the rules](docs/formatting.md).
+- **Highlights the words that carry the logic**: connectives such as _if_, _but_ and _because_, negations, numbers, quotes and asides.
+- **Folds** paragraphs and clauses, in the playground.
 
-| Command                            | What it does                        |
-| ---------------------------------- | ----------------------------------- |
-| `vp install`                       | installs dependencies               |
-| `vp run dev`                       | opens the playground                |
-| `vp test`                          | runs the tests                      |
-| `vp check`                         | checks formatting, lint and types   |
-| `bun run --cwd packages/cli build` | compiles the native `limpid` binary |
+Limpid is young, and reads English only. Next: a linter for sentences that are too long or too nested, then a language server and a VS Code extension.
 
-- `packages/core`: the engine. Plain JavaScript, with no Bun or Node APIs.
-- `packages/cli`: the `limpid` command, compiled ahead of time with Bun.
-- `apps/playground`: raw text on one side, formatted text on the other.
+## Try it
+
+You need [Vite+](https://viteplus.dev) and [Bun](https://bun.com) 1.5. Nothing is published yet, so start from a clone:
+
+```sh
+git clone https://github.com/filsin/limpid.git
+cd limpid
+vp install
+```
+
+Open the playground, with your text on one side and the result on the other:
+
+```sh
+vp run dev
+```
+
+Or build the command and read in your terminal:
+
+```sh
+bun run --cwd packages/cli build
+packages/cli/dist/limpid article.md
+cat notes.txt | packages/cli/dist/limpid -n    # from stdin, with line numbers
+```
+
+## Contribute
+
+Does a line break in the wrong place? Open an issue with the sentence and the layout you expected. It will become a test in [`fixtures`](fixtures).
+
+| Folder            | What it holds                                           |
+| ----------------- | ------------------------------------------------------- |
+| `packages/core`   | the engine, in plain JavaScript with no Bun or Node API |
+| `packages/cli`    | the `limpid` command, compiled ahead of time with Bun   |
+| `apps/playground` | the web page                                            |
+
+Before you open a pull request, run `vp check` and `vp test`.
+
+## License
+
+[MIT](LICENSE)
