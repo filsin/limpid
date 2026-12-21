@@ -1,0 +1,13 @@
+{
+  "name": "@limpid/playground",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build"
+  },
+  "dependencies": {
+    "@limpid/core": "workspace:*"
+  }
+}

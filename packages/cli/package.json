@@ -1,0 +1,12 @@
+{
+  "name": "@limpid/cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun compile --outfile dist/limpid src/main.ts"
+  },
+  "dependencies": {
+    "@limpid/core": "workspace:*"
+  }
+}

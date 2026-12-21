@@ -1,0 +1,25 @@
+{
+  "name": "limpid-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "vp -C apps/playground dev",
+    "test": "vp test run",
+    "check": "vp check",
+    "build": "vp run -r build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vite-plus": "1.11.1"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "bun@1.5.0"
+}
