@@ -1,6 +1,52 @@
-import type { Block, Fold, Line } from "@limpid/core";
+import { isTight } from "@limpid/core";
+import type { Doc, Fold, Token } from "@limpid/core";
 
-/** The fold shown by the chevron of each line: the largest of kind block, else the largest. */
+/** A token of the document and where it stands in the displayed text. */
+export interface Placed {
+  token: Token;
+  from: number;
+  to: number;
+  heading: boolean;
+}
+
+/**
+ * Finds each token again in the displayed text. It works on text the reader has edited, as long
+ * as the words stay in order: tokens that were removed are skipped.
+ */
+export function placeTokens(text: string, doc: Doc): Placed[] {
+  const REACH = 200; // a word found further than this is another occurrence
+  const placed: Placed[] = [];
+  let cursor = 0;
+  const advance = (part: string): number => {
+    const at = text.slice(cursor, cursor + REACH + part.length).indexOf(part);
+    if (at < 0) return -1;
+    const from = cursor + at;
+    cursor = from + part.length;
+    return from;
+  };
+  for (const line of doc.lines) {
+    const kind = doc.blocks[line.block]?.kind;
+    if (kind === "code") {
+      advance(doc.source.slice(line.start, line.end));
+      continue;
+    }
+    if (line.marker) advance(line.marker);
+    for (const token of line.tokens) {
+      const from = advance(token.text);
+      if (from >= 0) placed.push({ token, from, to: cursor, heading: kind === "heading" });
+    }
+  }
+  return placed;
+}
+
+export interface Region {
+  start: number;
+  end: number;
+  /** Closed by "Fold all": paragraphs and list items, so titles stay open. */
+  block: boolean;
+}
+
+/** The fold shown on each line: the largest of kind block, else the largest. */
 export function foldsByStart(folds: readonly Fold[]): Map<number, Fold> {
   const result = new Map<number, Fold>();
   for (const fold of folds) {
@@ -15,62 +61,45 @@ function beats(a: Fold, b: Fold): boolean {
   return a.endLine > b.endLine;
 }
 
-/** Lines hidden by the folded start lines. A start line that is itself hidden folds nothing more. */
-export function hiddenLines(
-  starts: ReadonlyMap<number, Fold>,
-  folded: ReadonlySet<number>,
-): Set<number> {
-  const hidden = new Set<number>();
-  for (const start of [...folded].sort((a, b) => a - b)) {
-    const fold = starts.get(start);
-    if (!fold || hidden.has(start)) continue;
-    for (let i = fold.startLine + 1; i <= fold.endLine; i++) hidden.add(i);
-  }
-  return hidden;
+/** Folds of the document as line numbers of its text, from 1, blank lines counted. */
+export function docRegions(doc: Doc): Region[] {
+  let row = 0;
+  const rows = doc.lines.map((line, i) => {
+    const previous = doc.lines[i - 1];
+    const gap = previous && previous.block !== line.block && !isTight(doc, line.block);
+    row += gap ? 2 : 1;
+    return row;
+  });
+  return [...foldsByStart(doc.folds).values()].map((fold) => {
+    const block = doc.lines[fold.startLine]?.block ?? -1;
+    const kind = doc.blocks[block]?.kind;
+    const opens = doc.lines[fold.startLine - 1]?.block !== block;
+    return {
+      start: rows[fold.startLine] ?? 1,
+      end: rows[fold.endLine] ?? 1,
+      block: opens && (kind === "paragraph" || kind === "item"),
+    };
+  });
 }
 
-/** Start lines "Fold all" closes: block folds of paragraphs and items, never headings or code. */
-export function foldAllTargets(
-  starts: ReadonlyMap<number, Fold>,
-  lines: readonly Pick<Line, "block">[],
-  blocks: readonly Pick<Block, "kind">[],
-): number[] {
-  const targets: number[] = [];
-  for (const [start, fold] of starts) {
-    const kind = blocks[lines[start]?.block ?? -1]?.kind;
-    if (fold.kind === "block" && (kind === "paragraph" || kind === "item")) targets.push(start);
-  }
-  return targets.sort((a, b) => a - b);
-}
-
-/** Index of the line holding the offset, else the closest line before it. -1 when there are no lines. */
-export function lineAtOffset(
-  lines: readonly Pick<Line, "start" | "end">[],
-  offset: number,
-): number {
-  let low = 0;
-  let high = lines.length - 1;
-  let found = -1;
-  while (low <= high) {
-    const mid = (low + high) >> 1;
-    if ((lines[mid]?.start ?? 0) <= offset) {
-      found = mid;
-      low = mid + 1;
-    } else high = mid - 1;
-  }
-  return found === -1 && lines.length > 0 ? 0 : found;
-}
-
-/** First and last lines touched by a selection; a caret (start === end) touches one line. */
-export function linesInRange(
-  lines: readonly Pick<Line, "start" | "end">[],
-  start: number,
-  end: number,
-): [number, number] | undefined {
-  if (lines.length === 0) return undefined;
-  const first = lineAtOffset(lines, start);
-  if (end <= start) return [first, first];
-  let last = lineAtOffset(lines, end - 1);
-  if (last < first) last = first;
-  return [first, last];
+/** Folds read from the indentation, for text the reader has edited. */
+export function indentRegions(text: string): Region[] {
+  const regions: Region[] = [];
+  const open: { indent: number; line: number }[] = [];
+  let last = 0; // last line that is not blank
+  const closeTo = (indent: number) => {
+    for (let top = open.at(-1); top && top.indent >= indent; top = open.at(-1)) {
+      open.pop();
+      if (last > top.line) regions.push({ start: top.line, end: last, block: top.indent === 0 });
+    }
+  };
+  text.split("\n").forEach((line, i) => {
+    const indent = line.search(/\S/);
+    if (indent < 0) return;
+    closeTo(indent);
+    open.push({ indent, line: i + 1 });
+    last = i + 1;
+  });
+  closeTo(0);
+  return regions.sort((a, b) => a.start - b.start);
 }

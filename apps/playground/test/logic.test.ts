@@ -1,12 +1,7 @@
-import { describe, expect, it } from "vite-plus/test";
+import { analyze, toText } from "@limpid/core";
 import type { Fold } from "@limpid/core";
-import {
-  foldAllTargets,
-  foldsByStart,
-  hiddenLines,
-  lineAtOffset,
-  linesInRange,
-} from "../src/logic.ts";
+import { describe, expect, it } from "vite-plus/test";
+import { docRegions, foldsByStart, indentRegions, placeTokens } from "../src/logic.ts";
 
 const fold = (kind: Fold["kind"], startLine: number, endLine: number): Fold => ({
   kind,
@@ -14,94 +9,65 @@ const fold = (kind: Fold["kind"], startLine: number, endLine: number): Fold => (
   endLine,
 });
 
-describe("foldsByStart", () => {
-  it("prefers the largest block fold", () => {
+const SOURCE = `Rules
+
+1. If it rains, we stay in, but nobody minds.
+
+\`\`\`
+if (x) y
+\`\`\`
+
+We ship 1 thing (a small one). We rest.`;
+
+describe("placeTokens", () => {
+  const doc = analyze(SOURCE);
+  const all = doc.lines.flatMap((l) => l.tokens);
+
+  it("finds every token in the laid-out text", () => {
+    const text = toText(doc);
+    const placed = placeTokens(text, doc);
+    expect(placed.map((p) => p.token)).toEqual(all);
+    for (const p of placed) expect(text.slice(p.from, p.to)).toBe(p.token.text);
+  });
+
+  it("finds them after the lines were rearranged", () => {
+    const text = toText(doc).replace(/\n +/g, " ").replace("but", "\n        but");
+    const placed = placeTokens(text, doc);
+    expect(placed).toHaveLength(all.length);
+    for (const p of placed) expect(text.slice(p.from, p.to)).toBe(p.token.text);
+  });
+
+  it("goes on after a removed word", () => {
+    const placed = placeTokens(toText(doc).replace("nobody ", ""), doc);
+    expect(placed.at(-1)?.token).toBe(all.at(-1));
+    expect(placed).toHaveLength(all.length - 1);
+  });
+});
+
+describe("folds", () => {
+  it("prefers the largest block fold of a line", () => {
     const map = foldsByStart([fold("sentence", 0, 5), fold("block", 0, 2), fold("block", 0, 3)]);
     expect(map.get(0)).toEqual(fold("block", 0, 3));
   });
-  it("falls back to the largest fold when there is no block", () => {
-    const map = foldsByStart([fold("sentence", 1, 2), fold("sentence", 1, 4)]);
-    expect(map.get(1)).toEqual(fold("sentence", 1, 4));
-  });
-});
 
-describe("hiddenLines", () => {
-  const starts = foldsByStart([
-    fold("block", 0, 2),
-    fold("sentence", 4, 5),
-    fold("sentence", 1, 2),
-  ]);
-  it("hides the lines after a folded start", () => {
-    expect([...hiddenLines(starts, new Set([0]))]).toEqual([1, 2]);
+  it("counts blank lines and leaves titles out of fold all", () => {
+    const doc = analyze("Rules\n\nWe ship. We rest.\n\nBye.");
+    expect(toText(doc).split("\n")).toEqual(["Rules", "", "We ship.", "We rest.", "", "Bye."]);
+    expect(docRegions(doc)).toEqual([
+      { start: 1, end: 6, block: false },
+      { start: 3, end: 4, block: true },
+    ]);
   });
-  it("keeps the start line visible and ignores unknown starts", () => {
-    expect(hiddenLines(starts, new Set([3])).size).toBe(0);
-  });
-  it("combines several folds", () => {
-    expect([...hiddenLines(starts, new Set([4, 0]))].sort((a, b) => a - b)).toEqual([1, 2, 5]);
-  });
-  it("does not fold from a hidden line", () => {
-    expect([...hiddenLines(starts, new Set([0, 1]))]).toEqual([1, 2]);
-  });
-});
 
-describe("foldAllTargets", () => {
-  it("only targets block folds of paragraphs and items", () => {
-    const lines = [
-      { block: 0 },
-      { block: 0 },
-      { block: 1 },
-      { block: 1 },
-      { block: 2 },
-      { block: 2 },
-    ];
-    const blocks = [
-      { kind: "heading" as const },
-      { kind: "paragraph" as const },
-      { kind: "item" as const },
-    ];
-    const starts = foldsByStart([fold("block", 0, 1), fold("block", 2, 3), fold("sentence", 4, 5)]);
-    expect(foldAllTargets(starts, lines, blocks)).toEqual([2]);
+  it("folds a paragraph made of one long sentence", () => {
+    const doc = analyze("If it rains, we stay in unless you object.");
+    expect(docRegions(doc)[0]).toEqual({ start: 1, end: 3, block: true });
   });
-});
 
-describe("lineAtOffset", () => {
-  const lines = [
-    { start: 0, end: 10 },
-    { start: 12, end: 20 },
-    { start: 25, end: 30 },
-  ];
-  it("finds the line holding the offset", () => {
-    expect(lineAtOffset(lines, 0)).toBe(0);
-    expect(lineAtOffset(lines, 10)).toBe(0);
-    expect(lineAtOffset(lines, 13)).toBe(1);
-    expect(lineAtOffset(lines, 30)).toBe(2);
-  });
-  it("uses the previous line in a gap and past the end", () => {
-    expect(lineAtOffset(lines, 11)).toBe(0);
-    expect(lineAtOffset(lines, 22)).toBe(1);
-    expect(lineAtOffset(lines, 99)).toBe(2);
-  });
-  it("handles offsets before the first line and no lines", () => {
-    expect(lineAtOffset([{ start: 4, end: 8 }], 1)).toBe(0);
-    expect(lineAtOffset([], 3)).toBe(-1);
-  });
-});
-
-describe("linesInRange", () => {
-  const lines = [
-    { start: 0, end: 10 },
-    { start: 12, end: 20 },
-    { start: 25, end: 30 },
-  ];
-  it("returns one line for a caret", () => {
-    expect(linesInRange(lines, 14, 14)).toEqual([1, 1]);
-  });
-  it("covers a selection", () => {
-    expect(linesInRange(lines, 5, 27)).toEqual([0, 2]);
-    expect(linesInRange(lines, 12, 25)).toEqual([1, 1]);
-  });
-  it("returns nothing without lines", () => {
-    expect(linesInRange([], 0, 0)).toBeUndefined();
+  it("reads edited text by indentation", () => {
+    expect(indentRegions("a\n  b\n    c\n  d\n\ne")).toEqual([
+      { start: 1, end: 4, block: true },
+      { start: 2, end: 3, block: false },
+    ]);
   });
 });

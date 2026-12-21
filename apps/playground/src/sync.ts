@@ -1,6 +1,3 @@
-import type { Doc } from "@limpid/core";
-import { linesInRange } from "./logic.ts";
-
 /** A layer behind the transparent textarea, with the same text and metrics, that paints one range. */
 export class SourceMirror {
   constructor(
@@ -30,9 +27,4 @@ export class SourceMirror {
   private syncScroll(): void {
     this.layer.scrollTop = this.textarea.scrollTop;
   }
-}
-
-/** Lines of the right pane matching the selection or caret of the textarea. */
-export function caretLines(doc: Doc, textarea: HTMLTextAreaElement): [number, number] | undefined {
-  return linesInRange(doc.lines, textarea.selectionStart, textarea.selectionEnd);
 }

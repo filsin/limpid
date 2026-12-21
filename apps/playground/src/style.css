@@ -154,125 +154,50 @@ button[aria-pressed="true"] {
 }
 
 .output {
-  padding: 12px 12px 12px 0;
-  font: 14px/1.5 var(--mono);
+  height: 100%;
+  font-family: var(--mono);
 }
-.row {
-  display: flex;
-}
-.row.gap {
-  margin-top: 1.5em;
-}
-.row[hidden] {
-  display: none;
-}
-.row.linked,
-.row:hover {
+.linked {
   background: var(--linked);
 }
-.gutter {
-  flex: none;
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  width: calc(var(--num-w, 2ch) + 1ch + 28px);
-  padding-right: 8px;
-  color: var(--dim);
-  user-select: none;
-}
-.num {
-  width: var(--num-w, 2ch);
-  margin-left: 1ch;
-  text-align: right;
-}
-.chevron {
-  width: 16px;
-  height: 1.5em;
-  padding: 0;
-  border: 0;
-  color: var(--dim);
-}
-.chevron::before {
-  content: "";
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-}
-.chevron[aria-expanded="false"]::before {
-  transform: rotate(-45deg);
-}
-.body {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  /* Wrapped lines hang two columns past their own indent. */
-  padding-left: calc((var(--depth, 0) + 1) * 2ch);
-  text-indent: -2ch;
-}
-.row:not(.code) .body {
-  max-width: 100%;
-}
-.guide {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--level, 0) * 2ch);
-  border-left: 1px solid var(--border);
-  pointer-events: none;
-}
-.heading .body {
+:root .heading {
   font-weight: 700;
 }
-.marker {
-  color: var(--dim);
+:root .marker {
+  color: var(--c-connective);
   font-weight: 400;
 }
-.dots {
-  color: var(--dim);
-  margin-left: 0.5ch;
-}
-.row:not(.folded) .dots {
-  display: none;
-}
-.punct {
+:root .punct {
   color: var(--dim);
 }
-.role-connective {
+:root .role-connective {
   color: var(--c-connective);
 }
-.role-negation {
+:root .role-negation {
   color: var(--c-negation);
   font-weight: 600;
 }
-.role-number {
+:root .role-number {
   text-decoration: underline;
   text-decoration-color: var(--dim);
   text-underline-offset: 3px;
 }
-.role-aside {
+:root .role-aside {
   color: var(--c-aside);
   font-style: italic;
 }
-.role-quote {
+:root .role-quote {
   color: var(--c-quote);
 }
-.off-connective .role-connective,
-.off-negation .role-negation,
-.off-number .role-number,
-.off-aside .role-aside,
-.off-quote .role-quote {
+:root .off-connective .role-connective,
+:root .off-negation .role-negation,
+:root .off-number .role-number,
+:root .off-aside .role-aside,
+:root .off-quote .role-quote {
   color: inherit;
   font-weight: inherit;
   font-style: inherit;
   text-decoration: none;
-}
-.heading .marker {
-  color: var(--c-connective);
 }
 
 @media (max-width: 800px) {
