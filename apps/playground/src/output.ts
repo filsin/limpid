@@ -1,7 +1,7 @@
 import { toText } from "@limpid/core";
 import type { Doc } from "@limpid/core";
 import { docRegions, indentRegions, placeTokens } from "./logic.ts";
-import type { Placed } from "./logic.ts";
+import type { Placed, Range } from "./logic.ts";
 import { LANGUAGE, monaco } from "./monaco.ts";
 import { styleOf } from "./state.ts";
 
@@ -9,7 +9,7 @@ export interface Handlers {
   /** The displayed text changed. `edited` is false when it is what Limpid laid out. */
   onChange(text: string, edited: boolean): void;
   /** Source range of the line being hovered, or undefined when it is left. */
-  onActive(range: readonly [number, number] | undefined): void;
+  onActive(range: Range | undefined): void;
 }
 
 /** The right pane: laid-out text in a real editor, so it can be copied and rearranged. */
@@ -19,6 +19,7 @@ export class OutputEditor {
   private readonly colours: monaco.editor.IEditorDecorationsCollection;
   private readonly linked: monaco.editor.IEditorDecorationsCollection;
   private readonly foldsChanged = new monaco.Emitter<monaco.languages.FoldingRangeProvider>();
+  private readonly folding: monaco.IDisposable;
   private doc: Doc | undefined;
   private laidOut = "";
   private placed: Placed[] = [];
@@ -34,14 +35,14 @@ export class OutputEditor {
       insertSpaces: true,
       fontFamily: getComputedStyle(root).fontFamily,
       fontSize: 14,
-      lineHeight: 21,
-      padding: { top: 12, bottom: 12 },
+      lineHeight: 24,
       wordWrap: "on",
       wrappingIndent: "indent",
       showFoldingControls: "always",
       lineNumbersMinChars: 3,
       scrollBeyondLastLine: false,
       minimap: { enabled: false },
+      scrollbar: { verticalScrollbarSize: 8, useShadows: false },
       stickyScroll: { enabled: false },
       overviewRulerLanes: 0,
       occurrencesHighlight: "off",
@@ -64,7 +65,7 @@ export class OutputEditor {
       onDidChange: this.foldsChanged.event,
       provideFoldingRanges: () => this.foldingRanges(),
     };
-    monaco.languages.registerFoldingRangeProvider(LANGUAGE, provider);
+    this.folding = monaco.languages.registerFoldingRangeProvider(LANGUAGE, provider);
 
     this.model.onDidChangeContent(() => {
       this.paint();
@@ -105,8 +106,20 @@ export class OutputEditor {
     this.editor.setScrollTop(0);
   }
 
+  /** Goes back to Limpid's own layout. */
+  reset(): void {
+    if (this.doc) this.show(this.doc);
+  }
+
+  dispose(): void {
+    this.folding.dispose();
+    this.foldsChanged.dispose();
+    this.editor.dispose();
+    this.model.dispose();
+  }
+
   /** Marks the lines that show a range of the source. */
-  link(range?: readonly [number, number]): void {
+  link(range?: Range): void {
     const [start, end] = range ?? [0, -1];
     const last = this.placed.findLast((p) => p.token.start <= Math.max(start, end - 1));
     const first = this.placed.find((p) => p.token.end >= start) ?? last;
@@ -132,7 +145,7 @@ export class OutputEditor {
     void this.editor.getAction("editor.unfoldAll")?.run();
   }
 
-  private sourceRange(line: number): [number, number] | undefined {
+  private sourceRange(line: number): Range | undefined {
     const from = this.model.getOffsetAt({ lineNumber: line, column: 1 });
     const to = from + this.model.getLineLength(line);
     const tokens = this.placed.filter((p) => p.from >= from && p.to <= to).map((p) => p.token);

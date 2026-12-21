@@ -1,162 +1,96 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Dark only: blue-grey surfaces, never pure black or pure white. */
 :root {
-  color-scheme: light dark;
-  --bg: #fff;
-  --text: #1a1a1a;
-  --dim: #6b6b6b;
-  --border: #d4d4d4;
-  --focus: #1d5fd1;
-  --mark: #fff0b3;
-  --linked: #f1f1f1;
-  --c-connective: #7b3fc4;
-  --c-negation: #c2185b;
-  --c-aside: #6b6b6b;
-  --c-quote: #2f7a33;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000;
-    --text: #e6e6e6;
-    --dim: #8a8a8a;
-    --border: #333;
-    --focus: #6fb1ff;
-    --mark: #4a3f00;
-    --linked: #1a1a1a;
-    --c-connective: #b983f0;
-    --c-negation: #f0608f;
-    --c-aside: #7d7d7d;
-    --c-quote: #6fc276;
-  }
-}
-* {
-  box-sizing: border-box;
-}
-html,
-body {
-  height: 100%;
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font:
-    14px/1.5 system-ui,
-    sans-serif;
-}
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: -2px;
-}
-#app {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: center;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--border);
-}
-.toolbar label {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-.roles,
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-}
-button,
-select {
-  font: inherit;
-  color: var(--text);
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 2px 8px;
-  cursor: pointer;
-}
-button[aria-pressed="true"] {
-  border-color: var(--dim);
-}
-.role-toggle[aria-pressed="false"] {
-  color: var(--dim);
-  font-weight: inherit;
-  font-style: inherit;
-  text-decoration: line-through;
-}
-#status {
-  color: var(--dim);
-  min-width: 6ch;
+  color-scheme: dark;
+  --radius: 0.625rem;
+  --background: #14151c;
+  --foreground: #d9dbe7;
+  --card: #1c1e28;
+  --card-foreground: #d9dbe7;
+  --popover: #232633;
+  --popover-foreground: #d9dbe7;
+  --primary: #b9a5f0;
+  --primary-foreground: #1b1a28;
+  --secondary: #272a38;
+  --secondary-foreground: #d0d3e2;
+  --muted: #272a38;
+  --muted-foreground: #8d92ab;
+  --accent: #313546;
+  --accent-foreground: #e4e6f0;
+  --destructive: #f0879f;
+  --border: #2d3040;
+  --input: #363a4c;
+  --ring: #b9a5f0;
+  --mark: #4b4430;
+  --linked: #262938;
+  --connective: #b9a5f0;
+  --negation: #f0879f;
+  --aside: #8d92ab;
+  --quote: #a3d1a0;
 }
 
-.panes {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+@theme inline {
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-mark: var(--mark);
+  --color-connective: var(--connective);
+  --color-negation: var(--negation);
+  --color-aside: var(--aside);
+  --color-quote: var(--quote);
 }
-.reading .panes {
-  grid-template-columns: 1fr;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
 }
-.reading .source-pane {
-  display: none;
-}
-.pane {
-  min-width: 0;
-  min-height: 0;
-  overflow: auto;
-}
-.source-pane {
-  border-right: 1px solid var(--border);
-}
-.editor {
-  position: relative;
-  height: 100%;
-}
-.src-text {
+
+/* The field and the layer behind it must break lines at the same places. */
+@utility source-text {
   position: absolute;
   inset: 0;
-  margin: 0;
-  padding: 12px;
-  border: 0;
-  border-radius: 0;
-  font: 14px/1.5 var(--mono);
-  letter-spacing: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 24px;
+  font-variant-ligatures: none;
   tab-size: 4;
   white-space: pre-wrap;
   overflow-wrap: break-word;
-  overflow-y: scroll;
+  overflow-y: auto;
   scrollbar-gutter: stable;
-}
-#mirror {
-  color: transparent;
-  scrollbar-color: transparent transparent;
-  pointer-events: none;
-}
-#mirror mark {
-  background: var(--mark);
-  color: transparent;
-}
-#source {
-  width: 100%;
-  height: 100%;
-  resize: none;
-  background: transparent;
-  color: var(--text);
-}
-#source:focus-visible {
-  outline-offset: -2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--input) transparent;
 }
 
-.output {
-  height: 100%;
-  font-family: var(--mono);
-}
+/* Words in the editor. ":root" wins over the editor's own colours. */
 .linked {
   background: var(--linked);
 }
@@ -164,30 +98,30 @@ button[aria-pressed="true"] {
   font-weight: 700;
 }
 :root .marker {
-  color: var(--c-connective);
+  color: var(--connective);
   font-weight: 400;
 }
 :root .punct {
-  color: var(--dim);
+  color: var(--muted-foreground);
 }
 :root .role-connective {
-  color: var(--c-connective);
+  color: var(--connective);
 }
 :root .role-negation {
-  color: var(--c-negation);
+  color: var(--negation);
   font-weight: 600;
 }
 :root .role-number {
   text-decoration: underline;
-  text-decoration-color: var(--dim);
-  text-underline-offset: 3px;
+  text-decoration-color: var(--muted-foreground);
+  text-underline-offset: 4px;
 }
 :root .role-aside {
-  color: var(--c-aside);
+  color: var(--aside);
   font-style: italic;
 }
 :root .role-quote {
-  color: var(--c-quote);
+  color: var(--quote);
 }
 :root .off-connective .role-connective,
 :root .off-negation .role-negation,
@@ -198,18 +132,4 @@ button[aria-pressed="true"] {
   font-weight: inherit;
   font-style: inherit;
   text-decoration: none;
-}
-
-@media (max-width: 800px) {
-  .panes {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
-  }
-  .reading .panes {
-    grid-template-rows: 1fr;
-  }
-  .source-pane {
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-  }
 }
