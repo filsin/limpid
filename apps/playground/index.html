@@ -2,12 +2,44 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>Limpid playground</title>
   </head>
   <body>
-    <textarea id="source" aria-label="Source text">Paste some English here.</textarea>
-    <pre id="output"></pre>
+    <div id="app">
+      <header class="toolbar">
+        <label
+          >Sample
+          <select id="sample"></select
+        ></label>
+        <label>Width <input id="width" type="range" /> <output id="width-value"></output></label>
+        <div id="roles" class="roles" role="group" aria-label="Role colours"></div>
+        <div class="actions">
+          <button id="fold-all" type="button">Fold all</button>
+          <button id="unfold-all" type="button">Unfold all</button>
+          <button id="reading" type="button" aria-pressed="false">Reading mode</button>
+          <button id="copy" type="button">Copy</button>
+          <span id="status" role="status"></span>
+        </div>
+      </header>
+      <main class="panes">
+        <section class="pane source-pane" aria-label="Source">
+          <div class="editor">
+            <div id="mirror" class="src-text" aria-hidden="true"></div>
+            <textarea
+              id="source"
+              class="src-text"
+              aria-label="Source text"
+              spellcheck="false"
+            ></textarea>
+          </div>
+        </section>
+        <section class="pane" aria-label="Laid-out text">
+          <div id="output" class="output"></div>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
