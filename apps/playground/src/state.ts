@@ -23,6 +23,8 @@ export interface State {
   /** Styles that are on. */
   styles: Record<Style, boolean>;
   reading: boolean;
+  /** The reader's own version of the laid-out text, if they changed it. */
+  edited: string | undefined;
 }
 
 export const MIN_WIDTH = 32;
@@ -32,7 +34,7 @@ const KEY = "limpid.playground.v1";
 export function defaultState(): State {
   const styles = {} as Record<Style, boolean>;
   for (const style of STYLES) styles[style] = true;
-  return { text: SAMPLES[0]?.text ?? "", width: 64, styles, reading: false };
+  return { text: SAMPLES[0]?.text ?? "", width: 64, styles, reading: false, edited: undefined };
 }
 
 export function loadState(): State {
@@ -45,6 +47,7 @@ export function loadState(): State {
     const saved = data as Record<string, unknown>;
     if (typeof saved.text === "string") state.text = saved.text;
     if (typeof saved.width === "number") state.width = clampWidth(saved.width);
+    if (typeof saved.edited === "string") state.edited = saved.edited;
     if (typeof saved.reading === "boolean") state.reading = saved.reading;
     if (Array.isArray(saved.hidden)) {
       for (const style of STYLES) if (saved.hidden.includes(style)) state.styles[style] = false;
@@ -60,7 +63,13 @@ export function saveState(state: State): void {
     const hidden = STYLES.filter((style) => !state.styles[style]);
     localStorage.setItem(
       KEY,
-      JSON.stringify({ text: state.text, width: state.width, reading: state.reading, hidden }),
+      JSON.stringify({
+        text: state.text,
+        width: state.width,
+        reading: state.reading,
+        edited: state.edited,
+        hidden,
+      }),
     );
   } catch {
     // Storage full or blocked: the page still works, it just forgets.

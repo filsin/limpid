@@ -1,12 +1,9 @@
-import { analyze, toText } from "@limpid/core";
-import type { Doc } from "@limpid/core";
-import { foldAllTargets, foldsByStart } from "./logic.ts";
-import { renderDoc } from "./render.ts";
-import type { View } from "./render.ts";
+import { analyze } from "@limpid/core";
+import { OutputEditor } from "./output.ts";
 import { SAMPLES } from "./samples.ts";
 import { clampWidth, loadState, MAX_WIDTH, MIN_WIDTH, saveState, STYLES } from "./state.ts";
 import type { Style } from "./state.ts";
-import { caretLines, SourceMirror } from "./sync.ts";
+import { SourceMirror } from "./sync.ts";
 import "./style.css";
 
 const $ = <T extends HTMLElement>(id: string): T => {
@@ -25,13 +22,12 @@ const widthValue = $("width-value");
 const roleBox = $("roles");
 const reading = $<HTMLButtonElement>("reading");
 const copy = $<HTMLButtonElement>("copy");
+const reset = $<HTMLButtonElement>("reset");
 const status = $("status");
 
 const state = loadState();
 const mirror = new SourceMirror(layer, source);
-let doc: Doc;
-let view: View;
-let folded = new Set<number>();
+let builtWidth = 0;
 
 const CUSTOM = "custom";
 for (const sample of SAMPLES) picker.append(new Option(sample.label, sample.id));
@@ -41,44 +37,33 @@ function syncPicker(): void {
   picker.value = SAMPLES.find((s) => s.text === state.text)?.id ?? CUSTOM;
 }
 
+const editor = new OutputEditor(output, {
+  onChange(text, edited) {
+    state.edited = edited ? text : undefined;
+    reset.hidden = !edited;
+    saveState(state);
+  },
+  onActive: (range) => (range ? mirror.show(...range) : mirror.show()),
+  onResize() {
+    // Never lay out again over the reader's own version.
+    if (state.edited === undefined && layoutWidth() !== builtWidth) rebuild();
+  },
+});
+
 function showCaret(): void {
-  view.setLinked(document.activeElement === source ? caretLines(doc, source) : undefined);
+  const focused = document.activeElement === source;
+  editor.link(focused ? [source.selectionStart, source.selectionEnd] : undefined);
 }
 
-/** Characters that fit in the output pane. Room is left for the engine's small overflow. */
-function paneColumns(): number {
-  const probe = document.createElement("span");
-  probe.textContent = "0".repeat(100);
-  probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre";
-  output.append(probe);
-  const char = probe.getBoundingClientRect().width / 100;
-  probe.remove();
-  const GUTTER = 12;
-  const OVERFLOW = 6;
-  return Math.floor(output.clientWidth / char) - GUTTER - OVERFLOW;
-}
-
-/** Laying out wider than the pane would let the browser cut lines at meaningless places. */
+/** Laying out wider than the pane would let the editor cut lines at meaningless places. */
 function layoutWidth(): number {
-  return Math.max(24, Math.min(state.width, paneColumns()));
+  const OVERFLOW = 6; // the engine may exceed the width by this much
+  return Math.max(24, Math.min(state.width, editor.columns - OVERFLOW));
 }
 
-function rebuild(): void {
-  doc = analyze(state.text, { width: layoutWidth() });
-  // Line indexes change with the text or the width, so folds cannot survive either.
-  folded = new Set();
-  view = renderDoc(output, doc, {
-    onToggle(line) {
-      if (!folded.delete(line)) folded.add(line);
-      view.setFolded(folded);
-    },
-    onActive(line) {
-      const target = line === undefined ? undefined : doc.lines[line];
-      if (target) mirror.show(target.start, target.end);
-      else mirror.show();
-    },
-  });
-  view.setFolded(folded);
+function rebuild(version?: string): void {
+  builtWidth = layoutWidth();
+  editor.show(analyze(state.text, { width: builtWidth }), version);
   mirror.show();
   showCaret();
 }
@@ -142,15 +127,9 @@ slider.addEventListener("input", () => {
   rebuild();
 });
 
-$("fold-all").addEventListener("click", () => {
-  const targets = foldAllTargets(foldsByStart(doc.folds), doc.lines, doc.blocks);
-  folded = new Set(targets);
-  view.setFolded(folded);
-});
-$("unfold-all").addEventListener("click", () => {
-  folded = new Set();
-  view.setFolded(folded);
-});
+$("fold-all").addEventListener("click", () => editor.foldBlocks());
+$("unfold-all").addEventListener("click", () => editor.unfoldAll());
+reset.addEventListener("click", () => rebuild());
 
 reading.addEventListener("click", () => {
   state.reading = !state.reading;
@@ -160,7 +139,7 @@ reading.addEventListener("click", () => {
 
 copy.addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(toText(doc));
+    await navigator.clipboard.writeText(editor.text);
     status.textContent = "Copied";
   } catch {
     status.textContent = "Copy failed";
@@ -173,13 +152,4 @@ copy.addEventListener("click", async () => {
 syncPicker();
 applyRoles();
 applyMode();
-rebuild();
-
-let builtWidth = layoutWidth();
-const resized = new ResizeObserver(() => {
-  const width = layoutWidth();
-  if (width === builtWidth) return;
-  builtWidth = width;
-  rebuild();
-});
-resized.observe(output);
+rebuild(state.edited);

@@ -8,6 +8,7 @@
     "build": "vp build"
   },
   "dependencies": {
-    "@limpid/core": "workspace:*"
+    "@limpid/core": "workspace:*",
+    "monaco-editor": "^0.58.0"
   }
 }
