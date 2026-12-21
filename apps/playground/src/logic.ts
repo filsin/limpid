@@ -1,6 +1,9 @@
 import { isTight } from "@limpid/core";
 import type { Doc, Fold, Token } from "@limpid/core";
 
+/** Start and end offsets in the source. */
+export type Range = readonly [number, number];
+
 /** A token of the document and where it stands in the displayed text. */
 export interface Placed {
   token: Token;

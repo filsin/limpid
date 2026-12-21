@@ -18,39 +18,43 @@ export const LANGUAGE = "limpid";
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
 monaco.languages.register({ id: LANGUAGE });
 
-const shared = { inherit: true, rules: [] };
-monaco.editor.defineTheme("limpid-light", {
-  ...shared,
-  base: "vs",
-  colors: {
-    "editor.background": "#ffffff",
-    "editor.foreground": "#1a1a1a",
-    "editorLineNumber.foreground": "#6b6b6b",
-    "editor.lineHighlightBackground": "#f1f1f1",
-    "editor.lineHighlightBorder": "#00000000",
-    "editorIndentGuide.background1": "#d4d4d4",
-    "editorIndentGuide.activeBackground1": "#a0a0a0",
-    "editor.foldBackground": "#00000000",
-  },
-});
-monaco.editor.defineTheme("limpid-dark", {
-  ...shared,
+// The same colours as style.css: the editor cannot read CSS variables.
+monaco.editor.defineTheme("limpid", {
   base: "vs-dark",
+  inherit: true,
+  rules: [],
   colors: {
-    "editor.background": "#000000",
-    "editor.foreground": "#e6e6e6",
-    "editorLineNumber.foreground": "#8a8a8a",
-    "editor.lineHighlightBackground": "#141414",
+    "editor.background": "#1c1e28",
+    "editor.foreground": "#d9dbe7",
+    "editorGutter.background": "#1c1e28",
+    "editorLineNumber.foreground": "#5f647c",
+    "editorLineNumber.activeForeground": "#a9aec6",
+    "editorCursor.foreground": "#b9a5f0",
+    "editor.selectionBackground": "#3b3f58",
+    "editor.lineHighlightBackground": "#232633",
     "editor.lineHighlightBorder": "#00000000",
-    "editorIndentGuide.background1": "#333333",
-    "editorIndentGuide.activeBackground1": "#666666",
+    "editorIndentGuide.background1": "#323648",
+    "editorIndentGuide.activeBackground1": "#565c78",
+    "editorGutter.foldingControlForeground": "#7a7f98",
     "editor.foldBackground": "#00000000",
+    "editorWidget.background": "#232633",
+    "editorWidget.border": "#2d3040",
+    "menu.background": "#232633",
+    "menu.foreground": "#d9dbe7",
+    "menu.selectionBackground": "#313546",
+    "scrollbar.shadow": "#00000000",
+    "scrollbarSlider.background": "#363a4c80",
+    "scrollbarSlider.hoverBackground": "#363a4c",
+    "scrollbarSlider.activeBackground": "#454a60",
+    focusBorder: "#00000000",
   },
 });
+monaco.editor.setTheme("limpid");
 
-const dark = matchMedia("(prefers-color-scheme: dark)");
-const applyTheme = () => monaco.editor.setTheme(dark.matches ? "limpid-dark" : "limpid-light");
-dark.addEventListener("change", applyTheme);
-applyTheme();
+// The editor measures characters once: measure again when the web font arrives.
+const FACES = ["400", "600", "700", "italic 400"];
+void Promise.allSettled(
+  FACES.map((face) => document.fonts.load(`${face} 14px "JetBrains Mono"`)),
+).then(() => monaco.editor.remeasureFonts());
 
 export { monaco };
