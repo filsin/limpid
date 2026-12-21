@@ -4,7 +4,7 @@ import type { Doc } from "../src/index.ts";
 import { createRandom } from "./random.ts";
 import type { Random } from "./random.ts";
 
-const WIDTHS = [20, 40, 64, 120];
+const WIDTHS = [20, 40, 64, Infinity];
 const CORPUS_SIZE = 500;
 
 const WORDS = [

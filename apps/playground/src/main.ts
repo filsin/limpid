@@ -1,7 +1,7 @@
 import { analyze } from "@limpid/core";
 import { OutputEditor } from "./output.ts";
 import { SAMPLES } from "./samples.ts";
-import { clampWidth, loadState, MAX_WIDTH, MIN_WIDTH, saveState, STYLES } from "./state.ts";
+import { loadState, saveState, STYLES } from "./state.ts";
 import type { Style } from "./state.ts";
 import { SourceMirror } from "./sync.ts";
 import "./style.css";
@@ -17,8 +17,6 @@ const source = $<HTMLTextAreaElement>("source");
 const layer = $("mirror");
 const output = $("output");
 const picker = $<HTMLSelectElement>("sample");
-const slider = $<HTMLInputElement>("width");
-const widthValue = $("width-value");
 const roleBox = $("roles");
 const reading = $<HTMLButtonElement>("reading");
 const copy = $<HTMLButtonElement>("copy");
@@ -27,7 +25,6 @@ const status = $("status");
 
 const state = loadState();
 const mirror = new SourceMirror(layer, source);
-let builtWidth = 0;
 
 const CUSTOM = "custom";
 for (const sample of SAMPLES) picker.append(new Option(sample.label, sample.id));
@@ -44,10 +41,6 @@ const editor = new OutputEditor(output, {
     saveState(state);
   },
   onActive: (range) => (range ? mirror.show(...range) : mirror.show()),
-  onResize() {
-    // Never lay out again over the reader's own version.
-    if (state.edited === undefined && layoutWidth() !== builtWidth) rebuild();
-  },
 });
 
 function showCaret(): void {
@@ -55,15 +48,9 @@ function showCaret(): void {
   editor.link(focused ? [source.selectionStart, source.selectionEnd] : undefined);
 }
 
-/** Laying out wider than the pane would let the editor cut lines at meaningless places. */
-function layoutWidth(): number {
-  const OVERFLOW = 6; // the engine may exceed the width by this much
-  return Math.max(24, Math.min(state.width, editor.columns - OVERFLOW));
-}
-
 function rebuild(version?: string): void {
-  builtWidth = layoutWidth();
-  editor.show(analyze(state.text, { width: builtWidth }), version);
+  // No width: the editor folds long lines on screen, so none of its breaks end up in a copy.
+  editor.show(analyze(state.text), version);
   mirror.show();
   showCaret();
 }
@@ -95,10 +82,6 @@ for (const style of STYLES) {
 }
 
 source.value = state.text;
-slider.min = String(MIN_WIDTH);
-slider.max = String(MAX_WIDTH);
-slider.value = String(state.width);
-widthValue.textContent = String(state.width);
 
 source.addEventListener("input", () => {
   state.text = source.value;
@@ -116,13 +99,6 @@ picker.addEventListener("change", () => {
   if (!sample) return;
   state.text = sample.text;
   source.value = sample.text;
-  saveState(state);
-  rebuild();
-});
-
-slider.addEventListener("input", () => {
-  state.width = clampWidth(Number(slider.value));
-  widthValue.textContent = String(state.width);
   saveState(state);
   rebuild();
 });

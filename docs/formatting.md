@@ -1,5 +1,7 @@
 # Formatting rules
 
+A line only ends after punctuation. Too many line breaks make a text longer and less inviting, so when in doubt, the text stays on the line.
+
 Each sentence starts a new line at depth 0. Depth is counted in levels of two spaces. Below, "base" is 0, or the depth of the innermost colon block.
 
 ## 1. A colon always opens a block
@@ -35,21 +37,24 @@ She opened the door,
   and left.
 ```
 
-## 3. Connectives open a clause
+## 3. Some connectives open a line
 
-A line breaks **before** a connective that opens a clause of at least 2 words.
+A line breaks before a connective only right after a comma, and when its clause has at least 2 words. What decides is the job of the clause.
 
-- `and`, `or`, `nor`, `so`, `yet`, `then`: only right after a comma or semicolon. New line at base + 1.
-- `but`: with or without a comma. New line at base + 1. Not in "nothing but", "all but", "anything but".
-- `if`, `unless`, `because`, `although`, `though`, `while`, `whereas`, `until`, `when`, `whenever`, `whether`, `since`, `so that`, `even if`, `even though`, `as long as`, `as soon as`, `provided that`: with or without a comma. Without a comma, one level deeper than the line before. After a comma, base + 1.
-- `which`, `who`, `where`: only right after a comma. One level deeper than the line before.
-  When the clause closes with a comma, the text after it returns to the depth of the line before, like the text after a parenthesis.
-- `only if`, `even if`, `and if`, `but if`, `just because`, `except when` and the like break once, before the first word.
+It adds a step, a contrast, a reason or an opposition: new line at base + 1.
+
+- `and`, `or`, `nor`, `so`, `yet`, `then`, `but`
+- `because`, `since`, `although`, `though`, `even though`, `while`, `whereas`, `so that`, `just because`
+
+It qualifies what was just said, without opening another path: it stays on the line, like an aside.
+
+- `if`, `unless`, `until`, `when`, `whenever`, `whether`, `as long as`, `as soon as`, `even if`, `only if`, `provided that`, `except when`
+- `which`, `who`, `where`
 
 ```text
-The report,
-  which took weeks,
-was late.
+We ship on Friday, unless a customer objects before noon.
+We ship anyway,
+  because nobody reads the docs at night.
 ```
 
 In a colon block that is not an enumeration, `, and` and `, but` start a line at the depth of the block, not deeper:
@@ -62,13 +67,7 @@ He had one problem:
 
 ## 4. An opening clause is a condition
 
-When a sentence (or a colon block) starts with a connective from the `if` group, that clause stays at base and everything after its closing comma starts at base + 1, like the body of an `if`.
-
-```text
-If the tests pass,
-  we ship on Friday
-    unless someone objects.
-```
+When a sentence (or a colon block) starts with a clause such as `if …`, `when …` or `although …`, that clause stays at base and everything after its closing comma starts at base + 1, like the body of an `if`.
 
 The body lines up like a colon block: its long enumeration items, `, and` and `, but` stay at the depth of the body.
 
@@ -82,12 +81,11 @@ When you disagree,
 After an opening clause, `, but if`, `, otherwise` and `, or else` open the next branch. It returns to the depth of the `if`, like `else if` and `else`:
 
 ```text
-If the tests pass,
-  we ship on Friday,
-otherwise, if only the docs are broken,
-  we ship anyway,
-but if the payment module fails,
-  we stop the release.
+If the change is small,
+  the author merges it alone,
+but if it touches payments,
+  two people review it,
+otherwise the usual rules apply.
 ```
 
 A short opener such as "However," or "In May," does not break.
@@ -96,13 +94,12 @@ A short opener such as "However," or "In May," does not break.
 
 The text after a semicolon starts a new line at base.
 
-## 6. Parentheses and quotes are closed boxes
+## 6. Parentheses and quotes stay on the line
 
-Nothing breaks inside them. A parenthesis of 4 words or more gets its own line, one level deeper than the line before, with the punctuation that follows it. The text after it returns to the depth of the line before. Shorter ones, and all quotes, stay on the line.
+Nothing breaks inside them, before them or because of their length.
 
 ## 7. Limits
 
 - Depth never exceeds 5.
-- A break never leaves a line with a connective alone.
-- A line longer than the width is wrapped, and its continuation is one level deeper. The wrap prefers to cut before a connective or a preposition, and avoids leaving a single word alone.
+- There is no longest line. The playground folds long lines on screen only, so a copy has no extra break. With `--width`, or in a terminal, a longer line is wrapped one level deeper; the wrap prefers to cut before a connective or a preposition.
 - No character is ever added, removed or reordered, apart from whitespace.

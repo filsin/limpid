@@ -35,7 +35,7 @@ Lay out English prose like code and colour the role of each word.
 With no file, or with "-", read standard input. Files are never modified.
 
 Options:
-  --width <n>                 longest line (default: terminal width, at most 80)
+  --width <n>                 longest line (default: terminal width)
   --color <auto|always|never> when to colour (default: auto)
   --no-color                  same as --color never
   -n, --line-numbers          number the lines
@@ -156,8 +156,7 @@ export function run(args: string[], io: Io): Result {
   }
 
   const color = useColor(parsed.color, io);
-  const width =
-    parsed.width ?? (io.stdoutIsTTY && io.columns ? Math.min(80, io.columns) : undefined);
+  const width = parsed.width ?? (io.stdoutIsTTY && io.columns ? io.columns : undefined);
   let stdout = "";
   let stderr = "";
   let code = 0;

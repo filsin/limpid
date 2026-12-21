@@ -7,7 +7,5 @@ The mayor said the bridge was unsafe,
 The council did not set a date,
   nor did the mayor.
 Neither the council nor the mayor has set a date for repairs.
-A sign on the fence reads "Closed: use the north gate"
-  until further notice.
-Traffic will be redirected
-  while the work continues.
+A sign on the fence reads "Closed: use the north gate" until further notice.
+Traffic will be redirected while the work continues.

@@ -73,6 +73,6 @@ export interface Doc {
 }
 
 export interface Options {
-  /** Longest line, in characters, indentation included. Default 64. */
+  /** Longest line, in characters, indentation included. No limit by default. */
   width?: number;
 }
