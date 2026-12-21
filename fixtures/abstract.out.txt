@@ -1,0 +1,12 @@
+We measured the growth of two bacterial strains under three conditions.
+Strain A grew faster at low temperature,
+  whereas strain B preferred warm water.
+Although both strains survived,
+  only strain A kept growing after day ten.
+The results suggest one conclusion:
+  temperature controls the rate of growth,
+  and nutrients matter less.
+These findings hold
+  as long as oxygen stays constant.
+Provided that the samples stay cold,
+  the team will repeat the test in spring.

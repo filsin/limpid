@@ -1,0 +1,15 @@
+The new dashboard shows live sales
+  (updated every five minutes),
+grouped by store.
+Managers can export the data (CSV only).
+Access is granted
+  only if the manager has completed the training.
+The search box accepts a "store name" or a city.
+The button says "Save, then close if you can" in red.
+Users may hide a chart
+  while they work,
+  or they may reset the layout.
+Reports run daily,
+  but if the server is busy they run later.
+A chart is not wrong
+  just because it looks odd.
