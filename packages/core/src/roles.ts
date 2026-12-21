@@ -41,8 +41,8 @@ const opens = (v: View, i: number): boolean => initial(v, i) || afterPause(v, i)
 const hasEarlier = (v: View, i: number, words: readonly string[]): boolean =>
   v.low.slice(0, i).some((w) => words.includes(w));
 
-/** "who", "where", "which", "when" ask only at the head of a question, or after a verb like "know". */
-const interrogative: Guard = (v, i) => {
+/** "When do we leave?" asks, "Will you come when it rains?" sets a condition. */
+const interrogative = (v: View, i: number): boolean => {
   if (!v.asks) return false;
   const p = at(v, i - 1);
   return (
@@ -85,7 +85,7 @@ const guards = new Map<string, Guard>(
     only: (v, i) => !DETERMINERS.has(at(v, i - 1)),
     when: (v, i) => {
       const p = at(v, i - 1);
-      if (v.asks) return interrogative(v, i, 1);
+      if (interrogative(v, i)) return false;
       return !TIME_NOUNS.has(p) && !EMBEDDING_VERBS.has(p);
     },
     thus: (v, i) => at(v, i + 1) !== "far",
@@ -105,10 +105,6 @@ const guards = new Map<string, Guard>(
     },
     // "No. 5"
     no: (v, i) => !(at(v, i + 1) === "." && DIGITS.test(at(v, i + 2))),
-    who: interrogative,
-    whom: interrogative,
-    where: interrogative,
-    which: interrogative,
   } satisfies Record<string, Guard>),
 );
 
@@ -146,9 +142,7 @@ export function assignRoles(sentence: Token[]): Token[] {
     }
     const matched = matchPhrase(view, i, isFree);
     if (matched) {
-      const role =
-        matched.role === "condition" && low[i] === "when" && view.asks ? "question" : matched.role;
-      for (let k = i; k < i + matched.length; k++) set(k, role);
+      for (let k = i; k < i + matched.length; k++) set(k, matched.role);
       i += matched.length;
       continue;
     }

@@ -71,8 +71,39 @@ function scan(src: string): Line[] {
   return lines;
 }
 
+const TITLE_WORDS = 10;
+/** Longer than any line we lay out: only a paragraph pasted on one line gets there. */
+const UNWRAPPED = 130;
+
 /** Splits Markdown-flavoured source into blocks, in source order. */
 export function splitBlocks(source: string): Block[] {
+  return splitMarkdown(source).flatMap((block, i, all) => findTitle(source, block, i, all));
+}
+
+/** Pasted text loses its "#": a short unpunctuated line above a paragraph is a title. */
+function findTitle(source: string, block: Block, i: number, all: Block[]): Block[] {
+  if (block.kind !== "paragraph") return [block];
+  const text = source.slice(block.start, block.end);
+  const [line = "", below = ""] = text.split(/\r\n|\r|\n/, 2);
+  const title = line.trimEnd();
+  if (!/^\p{Lu}.*[\p{L}\p{N}]$/u.test(title) || title.split(/\s+/).length > TITLE_WORDS)
+    return [block];
+  if (title === text) {
+    const next = all[i + 1];
+    const apart =
+      next && /^\s*?(?:\r\n?|\n)[^\S\r\n]*[\r\n]/.test(source.slice(block.end, next.start));
+    return [apart ? { ...block, kind: "heading" } : block];
+  }
+  if (below.length < UNWRAPPED || !/^\s*\p{Lu}/u.test(below)) return [block];
+  const rest = text.slice(line.length);
+  const start = block.start + line.length + rest.length - rest.trimStart().length;
+  return [
+    { kind: "heading", start: block.start, end: block.start + title.length },
+    { ...block, start },
+  ];
+}
+
+function splitMarkdown(source: string): Block[] {
   const lines = scan(source);
   const n = lines.length;
   const blocks: Block[] = [];

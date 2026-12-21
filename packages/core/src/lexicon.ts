@@ -48,7 +48,6 @@ export const PHRASES: ReadonlyArray<readonly [phrase: string, role: Role]> = [
     "in order to",
     "consequently",
   ].map((p) => [p, "result"] as const),
-  ...["what", "why", "how", "who", "whom", "where", "which"].map((p) => [p, "question"] as const),
   ...["and", "or", "nor", "as well as"].map((p) => [p, "addition"] as const),
   ...["not", "never", "no", "none", "nothing", "nobody", "neither", "without", "cannot"].map(
     (p) => [p, "negation"] as const,

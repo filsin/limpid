@@ -79,6 +79,17 @@ When you disagree,
   and read it again.
 ```
 
+After an opening clause, `, but if`, `, otherwise` and `, or else` open the next branch. It returns to the depth of the `if`, like `else if` and `else`:
+
+```text
+If the tests pass,
+  we ship on Friday,
+otherwise, if only the docs are broken,
+  we ship anyway,
+but if the payment module fails,
+  we stop the release.
+```
+
 A short opener such as "However," or "In May," does not break.
 
 ## 5. Semicolons separate equals

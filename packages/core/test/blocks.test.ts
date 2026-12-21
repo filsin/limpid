@@ -242,3 +242,27 @@ describe("splitBlocks", () => {
     expect(performance.now() - t0).toBeLessThan(2000);
   });
 });
+
+describe("titles without a marker", () => {
+  const kinds = (source: string) => splitBlocks(source).map((b) => b.kind);
+  const long = `It starts here ${"and goes on ".repeat(12)}until the end.`;
+
+  it("finds a title pasted right above its paragraph", () => {
+    const source = `Why code is easy\n${long}`;
+    expect(kinds(source)).toEqual(["heading", "paragraph"]);
+    expect(splitBlocks(source).map((b) => source.slice(b.start, b.end))).toEqual([
+      "Why code is easy",
+      long,
+    ]);
+  });
+
+  it("finds a title on its own", () => {
+    expect(kinds("Release rules\n\nWe ship.")).toEqual(["heading", "paragraph"]);
+  });
+
+  it("leaves greetings, last lines and wrapped prose alone", () => {
+    expect(kinds("Hi everyone,\n\nWe ship.")).toEqual(["paragraph", "paragraph"]);
+    expect(kinds("We ship.\n\nMarie")).toEqual(["paragraph", "paragraph"]);
+    expect(kinds("We met in\nParis last year.")).toEqual(["paragraph"]);
+  });
+});

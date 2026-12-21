@@ -9,13 +9,12 @@ export interface AnsiOptions {
 /** SGR codes of the standard 16 colours only, so the user's terminal theme decides the look. */
 const ROLE_CODES: Record<Role, string> = {
   condition: "35",
-  contrast: "33",
-  result: "36",
-  question: "34",
-  addition: "2",
+  contrast: "35",
+  result: "35",
+  addition: "35",
   negation: "1;31",
-  number: "93",
-  aside: "90",
+  number: "4",
+  aside: "3;90",
   quote: "32",
 };
 
@@ -33,7 +32,7 @@ function paint(text: string, codes: string): string {
 }
 
 function tokenCodes(token: Token, heading: boolean): string {
-  const role = token.role ? ROLE_CODES[token.role] : "";
+  const role = token.role ? ROLE_CODES[token.role] : token.kind === "punct" ? DIM : "";
   if (!heading) return role;
   return role ? `${HEADING};${role}` : HEADING;
 }
