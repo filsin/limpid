@@ -3,7 +3,6 @@ export type Role =
   | "condition" // if, unless, only, except, until
   | "contrast" // but, however, although, yet
   | "result" // so, hence, then, therefore, because
-  | "question" // what, why, how
   | "addition" // and, or
   | "negation" // not, never, without, don't
   | "number"

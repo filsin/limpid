@@ -7,13 +7,8 @@
   --focus: #1d5fd1;
   --mark: #fff0b3;
   --linked: #f1f1f1;
-  --c-condition: #7b3fc4;
-  --c-contrast: #b45309;
-  --c-result: #0f766e;
-  --c-question: #1d5fd1;
-  --c-addition: #3a3a3a;
-  --c-negation: #c2254a;
-  --c-number: #8a5a00;
+  --c-connective: #7b3fc4;
+  --c-negation: #c2185b;
   --c-aside: #6b6b6b;
   --c-quote: #2f7a33;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -27,15 +22,10 @@
     --focus: #6fb1ff;
     --mark: #4a3f00;
     --linked: #1a1a1a;
-    --c-condition: #c4a0ff;
-    --c-contrast: #ffa04d;
-    --c-result: #3fd6c0;
-    --c-question: #6fb1ff;
-    --c-addition: #cfcfcf;
-    --c-negation: #ff7a90;
-    --c-number: #ffc83d;
-    --c-aside: #9a9a9a;
-    --c-quote: #8fd18f;
+    --c-connective: #b983f0;
+    --c-negation: #f0608f;
+    --c-aside: #7d7d7d;
+    --c-quote: #6fc276;
   }
 }
 * {
@@ -93,25 +83,11 @@ select {
 button[aria-pressed="true"] {
   border-color: var(--dim);
 }
-.role-toggle {
+.role-toggle[aria-pressed="false"] {
   color: var(--dim);
-  padding: 2px 8px 2px 6px;
-}
-.role-toggle::before {
-  content: "";
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 6px;
-  border-radius: 50%;
-  border: 1px solid var(--swatch);
-}
-.role-toggle[aria-pressed="true"] {
-  color: var(--swatch);
-  border-color: var(--swatch);
-}
-.role-toggle[aria-pressed="true"]::before {
-  background: var(--swatch);
+  font-weight: inherit;
+  font-style: inherit;
+  text-decoration: line-through;
 }
 #status {
   color: var(--dim);
@@ -263,27 +239,20 @@ button[aria-pressed="true"] {
 .row:not(.folded) .dots {
   display: none;
 }
-.role-condition {
-  color: var(--c-condition);
+.punct {
+  color: var(--dim);
 }
-.role-contrast {
-  color: var(--c-contrast);
-}
-.role-result {
-  color: var(--c-result);
-}
-.role-question {
-  color: var(--c-question);
-}
-.role-addition {
-  color: var(--c-addition);
+.role-connective {
+  color: var(--c-connective);
 }
 .role-negation {
   color: var(--c-negation);
   font-weight: 600;
 }
 .role-number {
-  color: var(--c-number);
+  text-decoration: underline;
+  text-decoration-color: var(--dim);
+  text-underline-offset: 3px;
 }
 .role-aside {
   color: var(--c-aside);
@@ -292,11 +261,7 @@ button[aria-pressed="true"] {
 .role-quote {
   color: var(--c-quote);
 }
-.off-condition .role-condition,
-.off-contrast .role-contrast,
-.off-result .role-result,
-.off-question .role-question,
-.off-addition .role-addition,
+.off-connective .role-connective,
 .off-negation .role-negation,
 .off-number .role-number,
 .off-aside .role-aside,
@@ -304,9 +269,10 @@ button[aria-pressed="true"] {
   color: inherit;
   font-weight: inherit;
   font-style: inherit;
+  text-decoration: none;
 }
 .heading .marker {
-  font-weight: 400;
+  color: var(--c-connective);
 }
 
 @media (max-width: 800px) {

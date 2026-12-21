@@ -204,27 +204,15 @@ describe("result", () => {
   });
 });
 
-describe("question", () => {
-  it("always colours 'what', 'why' and 'how'", () => {
-    expect(colored("What is it?")).toEqual(["What:question"]);
-    expect(colored("Why did it fail?")).toEqual(["Why:question"]);
-    expect(colored("Show how it works")).toEqual(["how:question"]);
-    expect(colored("I know what he did")).toEqual(["what:question"]);
+describe("questions", () => {
+  it("leaves question words plain", () => {
+    expect(colored("What is it?")).toEqual([]);
+    expect(colored("Show how it works")).toEqual([]);
+    expect(colored("When do we leave?")).toEqual([]);
   });
 
-  it("colours 'who', 'where', 'which' and 'when' that ask", () => {
-    expect(colored("Who left?")).toEqual(["Who:question"]);
-    expect(colored("Where is it?")).toEqual(["Where:question"]);
-    expect(colored("Which one do you want?")).toEqual(["Which:question"]);
-    expect(colored("When do we leave?")).toEqual(["When:question"]);
-    expect(colored("Do you know who left?")).toEqual(["who:question"]);
-  });
-
-  it("does not colour relative 'who', 'where' and 'which'", () => {
-    expect(colored("The man who left was tall")).toEqual([]);
-    expect(colored("The town where I live is small")).toEqual([]);
-    expect(colored("It broke, which was bad")).toEqual([]);
-    expect(colored("Is that the man who left?")).toEqual([]);
+  it("still colours a condition inside a question", () => {
+    expect(colored("Will you come when it rains?")).toEqual(["when:condition"]);
   });
 });
 

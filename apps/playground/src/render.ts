@@ -1,6 +1,7 @@
 import { isTight } from "@limpid/core";
-import type { Doc, Line } from "@limpid/core";
+import type { Doc, Line, Token } from "@limpid/core";
 import { foldsByStart, hiddenLines } from "./logic.ts";
+import { styleOf } from "./state.ts";
 
 export interface Handlers {
   onToggle(line: number): void;
@@ -22,6 +23,11 @@ const el = <K extends keyof HTMLElementTagNameMap>(
   if (className) node.className = className;
   return node;
 };
+
+function className(token: Token): string {
+  if (token.role) return `tok role-${styleOf(token.role)}`;
+  return token.kind === "punct" ? "tok punct" : "tok";
+}
 
 export function renderDoc(root: HTMLElement, doc: Doc, handlers: Handlers): View {
   const starts = foldsByStart(doc.folds);
@@ -100,14 +106,16 @@ function buildRow(
   if (block?.kind === "code") {
     body.append(document.createTextNode(doc.source.slice(line.start, line.end)));
   } else {
-    if (line.marker) {
+    // A title found without "#" still shows one, or it would look like a sentence.
+    const mark = line.marker ?? (block?.kind === "heading" ? "#" : undefined);
+    if (mark) {
       const marker = el("span", "marker");
-      marker.textContent = line.marker;
+      marker.textContent = mark;
       body.append(marker, document.createTextNode(" "));
     }
     line.tokens.forEach((token, i) => {
       if (i > 0 && token.spaceBefore) body.append(document.createTextNode(" "));
-      const span = el("span", token.role ? `tok role-${token.role}` : "tok");
+      const span = el("span", className(token));
       span.textContent = token.text;
       body.append(span);
     });

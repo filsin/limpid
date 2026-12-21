@@ -234,7 +234,9 @@ export function leadLength(tokens: Token[]): number {
  * does not close it. 0 when there is no such opener.
  */
 export function openerEnd(tokens: Token[]): number {
-  if (connectiveAt(tokens, 0)?.kind !== "cond") return 0;
+  const c = connectiveAt(tokens, 0);
+  // "but if …" opens a branch just like "if …"
+  if (c?.kind !== "cond" && !(c?.kind === "but" && c.length === 2)) return 0;
   const starts = chunkStarts(tokens);
   if (starts.length < 2) return 0;
   let closing = 1;
@@ -246,4 +248,20 @@ export function openerEnd(tokens: Token[]): number {
     if (short) closing = j + 1;
   }
   return starts[closing] ?? 0;
+}
+
+/**
+ * Start of the next branch after an opening condition, like `else if` and `else`: ", but if …",
+ * ", otherwise …", ", or else …". It returns to the depth of the "if". tokens.length when none.
+ */
+export function nextBranch(tokens: Token[], from: number): number {
+  for (let i = from + 1; i < tokens.length; i++) {
+    if (!isComma(tokens[i - 1])) continue;
+    const w = wordAt(tokens, i);
+    const next = wordAt(tokens, i + 1) ?? "";
+    if (w === "otherwise" || w === "else") return i;
+    if (w === "or" && (next === "else" || next === "otherwise")) return i;
+    if (w === "but" && (COND.has(next) || next === "otherwise")) return i;
+  }
+  return tokens.length;
 }

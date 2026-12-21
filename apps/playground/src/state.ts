@@ -1,23 +1,27 @@
 import type { Role } from "@limpid/core";
 import { SAMPLES } from "./samples.ts";
 
-export const ROLES = [
-  "condition",
-  "contrast",
-  "result",
-  "question",
-  "addition",
-  "negation",
-  "number",
-  "aside",
-  "quote",
-] as const satisfies readonly Role[];
+/** What the reader can switch off. Every connective shares one style. */
+export const STYLES = ["connective", "negation", "number", "aside", "quote"] as const;
+export type Style = (typeof STYLES)[number];
+
+export function styleOf(role: Role): Style {
+  switch (role) {
+    case "condition":
+    case "contrast":
+    case "result":
+    case "addition":
+      return "connective";
+    default:
+      return role;
+  }
+}
 
 export interface State {
   text: string;
   width: number;
-  /** Roles whose colour is on. */
-  roles: Record<Role, boolean>;
+  /** Styles that are on. */
+  styles: Record<Style, boolean>;
   reading: boolean;
 }
 
@@ -26,9 +30,9 @@ export const MAX_WIDTH = 96;
 const KEY = "limpid.playground.v1";
 
 export function defaultState(): State {
-  const roles = {} as Record<Role, boolean>;
-  for (const role of ROLES) roles[role] = true;
-  return { text: SAMPLES[0]?.text ?? "", width: 64, roles, reading: false };
+  const styles = {} as Record<Style, boolean>;
+  for (const style of STYLES) styles[style] = true;
+  return { text: SAMPLES[0]?.text ?? "", width: 64, styles, reading: false };
 }
 
 export function loadState(): State {
@@ -42,8 +46,8 @@ export function loadState(): State {
     if (typeof saved.text === "string") state.text = saved.text;
     if (typeof saved.width === "number") state.width = clampWidth(saved.width);
     if (typeof saved.reading === "boolean") state.reading = saved.reading;
-    if (Array.isArray(saved.off)) {
-      for (const role of ROLES) if (saved.off.includes(role)) state.roles[role] = false;
+    if (Array.isArray(saved.hidden)) {
+      for (const style of STYLES) if (saved.hidden.includes(style)) state.styles[style] = false;
     }
   } catch {
     // Storage unavailable or corrupt: keep the defaults.
@@ -53,10 +57,10 @@ export function loadState(): State {
 
 export function saveState(state: State): void {
   try {
-    const off = ROLES.filter((role) => !state.roles[role]);
+    const hidden = STYLES.filter((style) => !state.styles[style]);
     localStorage.setItem(
       KEY,
-      JSON.stringify({ text: state.text, width: state.width, reading: state.reading, off }),
+      JSON.stringify({ text: state.text, width: state.width, reading: state.reading, hidden }),
     );
   } catch {
     // Storage full or blocked: the page still works, it just forgets.

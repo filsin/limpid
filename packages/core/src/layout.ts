@@ -7,6 +7,7 @@ import {
   isOpeningMark,
   isPunct,
   leadLength,
+  nextBranch,
   openerEnd,
   strandsPrevious,
   wordCount,
@@ -72,9 +73,11 @@ function layoutPart(tokens: Token[], base: number, block: boolean, body = false)
   }
   const opener = openerEnd(tokens);
   if (opener > 0) {
+    const branch = nextBranch(tokens, opener);
     return [
       { depth: base, tokens: tokens.slice(0, opener) },
-      ...layoutPart(tokens.slice(opener), base + 1, false, true),
+      ...layoutPart(tokens.slice(opener, branch), base + 1, false, true),
+      ...(branch < tokens.length ? layoutPart(tokens.slice(branch), base, block, body) : []),
     ];
   }
   return layoutFlat(tokens, base, block, body);

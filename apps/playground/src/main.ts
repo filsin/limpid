@@ -1,10 +1,11 @@
 import { analyze, toText } from "@limpid/core";
-import type { Doc, Role } from "@limpid/core";
+import type { Doc } from "@limpid/core";
 import { foldAllTargets, foldsByStart } from "./logic.ts";
 import { renderDoc } from "./render.ts";
 import type { View } from "./render.ts";
 import { SAMPLES } from "./samples.ts";
-import { clampWidth, loadState, MAX_WIDTH, MIN_WIDTH, ROLES, saveState } from "./state.ts";
+import { clampWidth, loadState, MAX_WIDTH, MIN_WIDTH, saveState, STYLES } from "./state.ts";
+import type { Style } from "./state.ts";
 import { caretLines, SourceMirror } from "./sync.ts";
 import "./style.css";
 
@@ -44,8 +45,26 @@ function showCaret(): void {
   view.setLinked(document.activeElement === source ? caretLines(doc, source) : undefined);
 }
 
+/** Characters that fit in the output pane. Room is left for the engine's small overflow. */
+function paneColumns(): number {
+  const probe = document.createElement("span");
+  probe.textContent = "0".repeat(100);
+  probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre";
+  output.append(probe);
+  const char = probe.getBoundingClientRect().width / 100;
+  probe.remove();
+  const GUTTER = 12;
+  const OVERFLOW = 6;
+  return Math.floor(output.clientWidth / char) - GUTTER - OVERFLOW;
+}
+
+/** Laying out wider than the pane would let the browser cut lines at meaningless places. */
+function layoutWidth(): number {
+  return Math.max(24, Math.min(state.width, paneColumns()));
+}
+
 function rebuild(): void {
-  doc = analyze(state.text, { width: state.width });
+  doc = analyze(state.text, { width: layoutWidth() });
   // Line indexes change with the text or the width, so folds cannot survive either.
   folded = new Set();
   view = renderDoc(output, doc, {
@@ -65,9 +84,9 @@ function rebuild(): void {
 }
 
 function applyRoles(): void {
-  for (const role of ROLES) output.classList.toggle(`off-${role}`, !state.roles[role]);
+  for (const style of STYLES) output.classList.toggle(`off-${style}`, !state.styles[style]);
   for (const button of roleBox.querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", String(state.roles[button.dataset.role as Role]));
+    button.setAttribute("aria-pressed", String(state.styles[button.dataset.style as Style]));
   }
 }
 
@@ -76,15 +95,14 @@ function applyMode(): void {
   reading.setAttribute("aria-pressed", String(state.reading));
 }
 
-for (const role of ROLES) {
+for (const style of STYLES) {
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "role-toggle";
-  button.dataset.role = role;
-  button.style.setProperty("--swatch", `var(--c-${role})`);
-  button.textContent = role;
+  button.className = `role-toggle role-${style}`;
+  button.dataset.style = style;
+  button.textContent = style;
   button.addEventListener("click", () => {
-    state.roles[role] = !state.roles[role];
+    state.styles[style] = !state.styles[style];
     applyRoles();
     saveState(state);
   });
@@ -156,3 +174,12 @@ syncPicker();
 applyRoles();
 applyMode();
 rebuild();
+
+let builtWidth = layoutWidth();
+const resized = new ResizeObserver(() => {
+  const width = layoutWidth();
+  if (width === builtWidth) return;
+  builtWidth = width;
+  rebuild();
+});
+resized.observe(output);

@@ -96,9 +96,9 @@ describe("toAnsi", () => {
   });
 
   it("makes headings bold, keeping role colours", () => {
-    const doc = docOf("heading", [tok("Why", "question", false), tok("so")], "#");
+    const doc = docOf("heading", [tok("Never", "negation", false), tok("so")], "#");
     expect(toAnsi(doc, { color: true })).toBe(
-      "\x1b[1m# \x1b[0m\x1b[1;34mWhy\x1b[0m \x1b[1mso\x1b[0m",
+      "\x1b[1m# \x1b[0m\x1b[1;1;31mNever\x1b[0m \x1b[1mso\x1b[0m",
     );
   });
 

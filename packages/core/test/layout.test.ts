@@ -367,3 +367,25 @@ describe("real-world sentences", () => {
     expect(layoutSentence([])).toEqual([]);
   });
 });
+
+describe("branches", () => {
+  it("returns to the depth of the if", () => {
+    expect(
+      lay(
+        "If the tests pass, we ship on Friday unless someone objects, otherwise, if only the docs are broken, we ship anyway, but if the payment module fails, we stop.",
+      ),
+    ).toBe(`If the tests pass,
+  we ship on Friday
+    unless someone objects,
+otherwise, if only the docs are broken,
+  we ship anyway,
+but if the payment module fails,
+  we stop.`);
+  });
+
+  it("keeps a plain but in the body", () => {
+    expect(lay("If it rains, we stay in, but nobody minds.")).toBe(`If it rains,
+  we stay in,
+  but nobody minds.`);
+  });
+});
