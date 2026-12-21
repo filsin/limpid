@@ -358,8 +358,8 @@ describe("branches", () => {
   we ship on Friday unless someone objects,
 otherwise, if only the docs are broken,
   we ship anyway,
-  but if the payment module fails,
-    we stop.`);
+but if the payment module fails,
+  we stop.`);
   });
 
   it("opens a sibling with but if after a plain if", () => {

@@ -75,14 +75,10 @@ function layoutPart(tokens: Token[], base: number, block: boolean, body = false)
   }
   if (opener > 0) {
     const branch = nextBranch(tokens, opener);
-    // Inside an "otherwise, if …", a "but if …" is an exception to that branch, not a new one.
-    const nested = otherwise > 0 && tokens[branch]?.text.toLowerCase() === "but";
     return [
       { depth: base, tokens: tokens.slice(0, opener) },
       ...layoutPart(tokens.slice(opener, branch), base + 1, false, true),
-      ...(branch < tokens.length
-        ? layoutPart(tokens.slice(branch), nested ? base + 1 : base, block, body)
-        : []),
+      ...(branch < tokens.length ? layoutPart(tokens.slice(branch), base, block, body) : []),
     ];
   }
   return layoutFlat(tokens, base, block, body);

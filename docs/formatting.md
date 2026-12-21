@@ -88,17 +88,6 @@ but if it touches payments,
 otherwise the usual rules apply.
 ```
 
-After `otherwise, if …`, a `, but if` is an exception to that branch, so it stays inside:
-
-```text
-If the tests pass,
-  we ship on Friday,
-otherwise, if only the docs are broken,
-  we ship anyway,
-  but if the payment module fails,
-    we stop the release.
-```
-
 A short opener such as "However," or "In May," does not break.
 
 ## 5. Semicolons separate equals
