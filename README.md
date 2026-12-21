@@ -1,8 +1,18 @@
 # Limpid
 
-A formatter, highlighter and linter for English prose. Limpid lays text out like code, so you can see at a glance which clause depends on which.
+A formatter and highlighter for English prose, with a linter to come. Limpid lays text out like code, so you can see at a glance which clause depends on which.
 
 It only changes how text is displayed. It never rewrites your files.
+
+## Use
+
+```sh
+limpid article.md            # laid out and coloured in the terminal
+cat notes.txt | limpid -n    # from stdin, with line numbers
+limpid --help
+```
+
+The layout rules are in [docs/formatting.md](docs/formatting.md).
 
 ## Develop
 
